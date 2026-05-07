@@ -1,26 +1,30 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/")({
+  head: () => ({
+    meta: [
+      { title: "Diário de Oração Maná — Sua Jornada Diária com Deus" },
+      { name: "description", content: "Diário de Oração Maná — Sua jornada diária com Deus de forma estruturada, profunda e transformadora." },
+      { property: "og:title", content: "Diário de Oração Maná — Minha Jornada com Deus" },
+      { property: "og:description", content: "Transforme sua vida de oração em apenas 15 minutos por dia." },
+    ],
+    links: [
+      { rel: "canonical", href: "/" },
+    ],
+  }),
   component: Index,
 });
 
-// IMPORTANT: Replace this placeholder. For sites with multiple pages (About, Services, Contact, etc.),
-// create separate route files (about.tsx, services.tsx, contact.tsx) — don't put all pages in this file.
-function PlaceholderIndex() {
-  return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
-    </div>
-  );
-}
-
 function Index() {
-  return <PlaceholderIndex />;
+  if (typeof window !== "undefined") {
+    window.location.replace("/mana.html");
+  }
+  return (
+    <>
+      <meta httpEquiv="refresh" content="0; url=/mana.html" />
+      <noscript>
+        <a href="/mana.html">Abrir página</a>
+      </noscript>
+    </>
+  );
 }
