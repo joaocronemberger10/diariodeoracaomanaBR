@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { MessageCircle, Send, X, Loader2 } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Send, X, Loader2, Sparkles } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 type Msg = { role: "user" | "assistant"; content: string };
@@ -10,7 +9,8 @@ const WHATSAPP_URL =
 
 const WELCOME: Msg = {
   role: "assistant",
-  content: "Olá, que bênção te ver por aqui! 🌿 Sou a assistente do Diário Maná. Como posso te ajudar?",
+  content:
+    "Olá, que bênção te ver por aqui! 🌿 Sou a assistente do Diário Maná. Posso tirar suas dúvidas sobre o diário, o acesso após a compra ou os métodos A.C.T.S. e S.O.A.P. Como posso te ajudar?",
 };
 
 export function ChatWidget() {
@@ -108,12 +108,12 @@ export function ChatWidget() {
           onClick={() => setOpen(true)}
           className="fixed bottom-5 right-5 z-50 flex items-center gap-2 rounded-full px-5 py-3 text-sm font-semibold text-white shadow-2xl transition-transform hover:scale-105 animate-pulse"
           style={{
-            background: "linear-gradient(135deg, #d4a84c, #f0d78c, #c9a84c)",
-            boxShadow: "0 10px 30px -10px rgba(201, 168, 76, 0.6)",
+            background: "linear-gradient(135deg, #e8a598, #f5c9b8)",
+            boxShadow: "0 10px 30px -10px rgba(232, 165, 152, 0.6)",
           }}
           aria-label="Abrir chat"
         >
-          <MessageCircle className="h-5 w-5" />
+          <Sparkles className="h-4 w-4" />
           Falar com a Maná
         </button>
       )}
@@ -121,29 +121,56 @@ export function ChatWidget() {
       {open && (
         <div
           className={cn(
-            "fixed z-50 flex flex-col overflow-hidden border border-border bg-background shadow-2xl",
-            "inset-x-0 bottom-0 h-[85vh] rounded-t-2xl",
-            "sm:inset-auto sm:bottom-5 sm:right-5 sm:h-[600px] sm:w-[400px] sm:rounded-2xl",
+            "fixed z-50 flex flex-col overflow-hidden shadow-2xl",
+            "inset-x-0 bottom-0 h-[88vh] rounded-t-3xl",
+            "sm:inset-auto sm:bottom-5 sm:right-5 sm:h-[620px] sm:w-[400px] sm:rounded-3xl",
           )}
+          style={{
+            background: "#fff",
+            border: "1px solid #f3e7e1",
+            color: "#3a2a25",
+            boxShadow: "0 25px 60px -12px rgba(120,70,60,0.22)",
+          }}
         >
           <div
-            className="flex items-center justify-between px-4 py-3 text-white"
-            style={{ background: "linear-gradient(135deg, #c9a84c, #f0d78c)" }}
+            className="flex items-center gap-3 px-4 py-3"
+            style={{
+              background: "linear-gradient(135deg, #fbe4dc, #fdf1ea)",
+              borderBottom: "1px solid #f5e3da",
+            }}
           >
-            <div>
-              <div className="text-sm font-semibold">Assistente Maná</div>
-              <div className="text-xs opacity-90">Estamos aqui pra te ajudar 🌿</div>
+            <div
+              className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full text-white"
+              style={{
+                background: "linear-gradient(135deg, #f4b9a8, #fad3c4)",
+                boxShadow: "0 4px 12px -4px rgba(232,165,152,0.5)",
+              }}
+            >
+              <Sparkles className="h-5 w-5" />
+            </div>
+            <div className="min-w-0 flex-1">
+              <div className="text-[15px] font-semibold italic" style={{ color: "#4a3530", fontFamily: "Georgia, 'Times New Roman', serif" }}>
+                Assistente Maná
+              </div>
+              <div className="mt-0.5 flex items-center gap-1.5 text-xs" style={{ color: "#8a6f66" }}>
+                <span
+                  className="inline-block h-1.5 w-1.5 rounded-full"
+                  style={{ background: "#5eba7d", boxShadow: "0 0 0 2px rgba(94,186,125,0.2)" }}
+                />
+                Online · responde na hora
+              </div>
             </div>
             <button
               onClick={() => setOpen(false)}
-              className="rounded-full p-1 hover:bg-white/20"
+              className="rounded-full p-1.5 transition-colors hover:bg-black/5"
+              style={{ color: "#8a6f66" }}
               aria-label="Fechar chat"
             >
               <X className="h-5 w-5" />
             </button>
           </div>
 
-          <div ref={scrollRef} className="flex-1 space-y-3 overflow-y-auto p-4 bg-muted/30">
+          <div ref={scrollRef} className="flex-1 space-y-3 overflow-y-auto p-4" style={{ background: "#fdf8f4" }}>
             {messages.map((m, i) => (
               <div
                 key={i}
@@ -151,11 +178,22 @@ export function ChatWidget() {
               >
                 <div
                   className={cn(
-                    "max-w-[85%] whitespace-pre-wrap rounded-2xl px-3 py-2 text-sm",
-                    m.role === "user"
-                      ? "bg-primary text-primary-foreground rounded-br-sm"
-                      : "bg-card text-card-foreground border border-border rounded-bl-sm",
+                    "max-w-[85%] whitespace-pre-wrap rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed",
+                    m.role === "user" ? "rounded-br-md text-white" : "rounded-bl-md",
                   )}
+                  style={
+                    m.role === "user"
+                      ? {
+                          background: "linear-gradient(135deg, #f4b9a8, #f5c9b8)",
+                          boxShadow: "0 2px 8px -2px rgba(232,165,152,0.4)",
+                        }
+                      : {
+                          background: "#fff",
+                          border: "1px solid #f3e7e1",
+                          color: "#3a2a25",
+                          boxShadow: "0 1px 3px rgba(120,70,60,0.04)",
+                        }
+                  }
                 >
                   {m.content || (loading && i === messages.length - 1 ? "…" : "")}
                 </div>
@@ -163,11 +201,14 @@ export function ChatWidget() {
             ))}
             {loading && messages[messages.length - 1]?.role === "user" && (
               <div className="flex justify-start">
-                <div className="rounded-2xl rounded-bl-sm border border-border bg-card px-3 py-2 text-sm text-muted-foreground">
+                <div
+                  className="rounded-2xl rounded-bl-md px-3.5 py-2.5"
+                  style={{ background: "#fff", border: "1px solid #f3e7e1" }}
+                >
                   <span className="inline-flex gap-1">
-                    <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-current" />
-                    <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-current [animation-delay:0.15s]" />
-                    <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-current [animation-delay:0.3s]" />
+                    <span className="h-1.5 w-1.5 animate-bounce rounded-full" style={{ background: "#f4b9a8" }} />
+                    <span className="h-1.5 w-1.5 animate-bounce rounded-full [animation-delay:0.15s]" style={{ background: "#f4b9a8" }} />
+                    <span className="h-1.5 w-1.5 animate-bounce rounded-full [animation-delay:0.3s]" style={{ background: "#f4b9a8" }} />
                   </span>
                 </div>
               </div>
@@ -178,12 +219,13 @@ export function ChatWidget() {
             href={WHATSAPP_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="border-t border-border bg-muted/50 px-4 py-2 text-center text-xs text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+            className="px-4 py-2.5 text-center text-xs font-medium transition-colors"
+            style={{ background: "#fdf1ea", borderTop: "1px solid #f5e3da", color: "#8a6f66" }}
           >
             Prefere falar por WhatsApp? Toque aqui
           </a>
 
-          <div className="flex items-center gap-2 border-t border-border bg-background p-3">
+          <div className="flex items-center gap-2 p-3" style={{ background: "#fff", borderTop: "1px solid #f3e7e1" }}>
             <input
               value={input}
               onChange={(e) => setInput(e.target.value)}
@@ -193,19 +235,27 @@ export function ChatWidget() {
                   send();
                 }
               }}
-              placeholder="Escreva sua mensagem…"
-              className="flex-1 rounded-full border border-input bg-background px-4 py-2 text-sm outline-none focus:ring-2 focus:ring-ring"
+              placeholder="Digite sua mensagem..."
+              className="flex-1 rounded-full px-4 py-2.5 text-sm outline-none transition-all"
+              style={{
+                background: "#fdf8f4",
+                border: "1px solid #f3e7e1",
+                color: "#3a2a25",
+              }}
               disabled={loading}
             />
-            <Button
+            <button
               onClick={send}
               disabled={loading || !input.trim()}
-              size="icon"
-              className="rounded-full"
-              style={{ background: "linear-gradient(135deg, #c9a84c, #f0d78c)" }}
+              className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full text-white transition-opacity disabled:opacity-50"
+              style={{
+                background: "linear-gradient(135deg, #f4b9a8, #e8a598)",
+                boxShadow: "0 4px 10px -2px rgba(232,165,152,0.4)",
+              }}
+              aria-label="Enviar"
             >
               {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
-            </Button>
+            </button>
           </div>
         </div>
       )}
