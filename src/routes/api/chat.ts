@@ -116,7 +116,7 @@ function buildDirectCheckoutReply(messages: ChatMessage[], userMessage: string) 
 
   if (wantsCombo && !wantsPdf) {
     return [
-      "O Combo inclui o PDF para imprimir e a versão editável para usar no celular, tablet ou notebook, com opção de mudar idioma e cores.",
+      "O Combo inclui o PDF para imprimir e a versão editável para usar no celular, tablet ou notebook. Ela funciona como um aplicativo no dispositivo que você escolher, com opção de mudar idioma e cores.",
       CHECKOUT_LEAD_IN,
       `1. ${COMBO_CHECKOUT_LINK}`,
       "Você pode pagar no Pix ou em até 12x no cartão. Assim que o pagamento for confirmado, o acesso chega no e-mail cadastrado.",
