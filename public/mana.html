@@ -1853,7 +1853,7 @@
       form=document.getElementById('mana-chat-form'),input=document.getElementById('mana-chat-input'),
       send=document.getElementById('mana-chat-send');
   var history=[{role:'assistant',content:'Olá, que bênção te ver por aqui! 🌿 Sou a assistente do Diário Maná. Posso tirar suas dúvidas sobre o diário, o acesso após a compra ou os métodos A.C.T.S. e S.O.A.P. Como posso te ajudar?'}];
-  var loading=false,mobileKeyboardOffset=0,scrollLockY=0;
+  var loading=false,scrollLockY=0;
   function render(){
     msgs.innerHTML='';
     history.forEach(function(m){
@@ -1884,12 +1884,12 @@
   function syncViewport(){
     var h=(window.visualViewport&&window.visualViewport.height)||window.innerHeight||document.documentElement.clientHeight||0;
     if(h) document.documentElement.style.setProperty('--mana-vh',(h*0.01)+'px');
-    if(window.innerWidth>=641){mobileKeyboardOffset=0;win.style.bottom='20px';win.style.top='auto';win.style.transform='';return;}
-    var vv=window.visualViewport;
-    mobileKeyboardOffset=vv?Math.max(0,window.innerHeight-vv.height-vv.offsetTop):0;
-    win.style.top='8px';
+    if(window.innerWidth>=641){win.style.bottom='20px';win.style.top='auto';win.style.height='620px';win.style.maxHeight='620px';return;}
+    win.style.top='auto';
     win.style.bottom='8px';
-    win.style.transform=mobileKeyboardOffset?('translateY(-'+Math.min(mobileKeyboardOffset,320)+'px)'):'';
+    win.style.height='min(680px, calc(var(--mana-vh, 1vh) * 100 - 16px))';
+    win.style.maxHeight='min(680px, calc(var(--mana-vh, 1vh) * 100 - 16px))';
+    win.style.transform='';
   }
   var bd=document.getElementById('mana-chat-backdrop');
   function lockPage(){
@@ -1915,15 +1915,15 @@
     document.body.classList.remove('mana-chat-open');
     window.scrollTo(0,scrollLockY||0);
   }
-  function open(){lockPage();win.style.display='flex';bd.style.display='block';btn.style.display='none';syncViewport();render();setTimeout(function(){input.focus({preventScroll:true});},60);}
-  function shut(){win.style.display='none';bd.style.display='none';btn.style.display='flex';mobileKeyboardOffset=0;unlockPage();win.style.top='';win.style.bottom='';win.style.transform=''}
+  function open(){lockPage();win.style.display='flex';bd.style.display='block';btn.style.display='none';syncViewport();render();}
+  function shut(){win.style.display='none';bd.style.display='none';btn.style.display='flex';unlockPage();win.style.top='';win.style.bottom='';win.style.height='';win.style.maxHeight='';win.style.transform=''}
   btn.onclick=open;close.onclick=shut;bd.onclick=shut;
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&win.style.display==='flex')shut();});
   if(window.visualViewport){window.visualViewport.addEventListener('resize',syncViewport);window.visualViewport.addEventListener('scroll',syncViewport);}
   window.addEventListener('resize',syncViewport);
   form.onsubmit=async function(e){
     e.preventDefault();var text=input.value.trim();if(!text||loading)return;
-      history.push({role:'user',content:text});input.value='';loading=true;send.disabled=true;render();if(document.activeElement===input)input.blur();
+      history.push({role:'user',content:text});input.value='';loading=true;send.disabled=true;render();
     try{
       var res=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:history})});
       if(!res.ok||!res.body){
