@@ -5,21 +5,28 @@ import { cn } from "@/lib/utils";
 type Msg = { role: "user" | "assistant"; content: string };
 
 function renderAssistant(text: string) {
-  // 1) Convert markdown links [label](url) -> just the url so it becomes clickable.
-  let t = text.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, "$2");
-  // 2) Strip **bold** markers.
-  t = t.replace(/\*\*(.*?)\*\*/g, "$1");
-  // 3) Split by URL and render as anchors.
-  const parts = t.split(/(https?:\/\/[^\s)]+)/g);
-  return parts.map((p, i) =>
-    /^https?:\/\//.test(p) ? (
-      <a key={i} href={p} target="_blank" rel="noopener noreferrer" style={{ color: "#c44569", textDecoration: "underline", fontWeight: 600, wordBreak: "break-all" }}>
-        {p}
-      </a>
-    ) : (
-      <span key={i}>{p}</span>
-    ),
-  );
+  // Strip **bold** markers.
+  const cleaned = text.replace(/\*\*(.*?)\*\*/g, "$1");
+  // Tokenize: markdown links [label](url) OR bare URLs.
+  const regex = /\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)|(https?:\/\/[^\s)]+)/g;
+  const nodes: React.ReactNode[] = [];
+  let lastIndex = 0;
+  let match: RegExpExecArray | null;
+  let key = 0;
+  const linkStyle = { color: "#c44569", textDecoration: "underline", fontWeight: 600, wordBreak: "break-all" as const };
+  while ((match = regex.exec(cleaned)) !== null) {
+    if (match.index > lastIndex) nodes.push(<span key={key++}>{cleaned.slice(lastIndex, match.index)}</span>);
+    const url = match[2] ?? match[3]!;
+    const label = match[1] ?? url;
+    nodes.push(
+      <a key={key++} href={url} target="_blank" rel="noopener noreferrer" style={linkStyle}>
+        {label}
+      </a>,
+    );
+    lastIndex = match.index + match[0].length;
+  }
+  if (lastIndex < cleaned.length) nodes.push(<span key={key++}>{cleaned.slice(lastIndex)}</span>);
+  return nodes;
 }
 
 const WHATSAPP_URL =
