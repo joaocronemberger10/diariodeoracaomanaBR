@@ -1,5 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 
+const PDF_CHECKOUT_URL = "https://pay.kiwify.com.br/IqM11KQ";
+const COMBO_CHECKOUT_URL = "https://pay.kiwify.com.br/qFrKK1X";
+
+const CHECKOUT_INTENT_REGEX = /(compr(ar|a)|quero|gostei|link|checkout|pagar|pagamento|assinar|garantir|levar|fechar|vers[aã]o pdf|combo|edit[aá]vel|onde pago|como faço pra comprar)/i;
+
 const SYSTEM_PROMPT = `Você é a assistente virtual do "Diário de Oração Maná", um produto digital cristão criado para aprofundar a vida de oração em apenas 15 minutos por dia.
 
 SOBRE O PRODUTO:
@@ -50,6 +55,23 @@ NÃO FAÇA: inventar preços, prazos ou promoções; prometer reembolso fora dos
 
 type ChatMessage = { role: "system" | "user" | "assistant"; content: string };
 
+function buildCheckoutNudge(userMessage: string) {
+  if (!CHECKOUT_INTENT_REGEX.test(userMessage)) return "";
+
+  const wantsCombo = /(combo|edit[aá]vel|celular|tablet|notebook)/i.test(userMessage);
+  const wantsPdf = /(pdf|imprimir|impresso|escrever [àa] m[aã]o)/i.test(userMessage);
+
+  if (wantsCombo && !wantsPdf) {
+    return `\n\nLink de checkout do Combo (PDF + Editável) — R$ 69,90:\n${COMBO_CHECKOUT_URL}`;
+  }
+
+  if (wantsPdf && !wantsCombo) {
+    return `\n\nLink de checkout da versão PDF — R$ 47,90:\n${PDF_CHECKOUT_URL}`;
+  }
+
+  return `\n\nSe quiser finalizar agora, estes são os links de checkout:\nVersão PDF — R$ 47,90:\n${PDF_CHECKOUT_URL}\n\nCombo (PDF + Editável) — R$ 69,90:\n${COMBO_CHECKOUT_URL}`;
+}
+
 export const Route = createFileRoute("/api/chat")({
   server: {
     handlers: {
@@ -66,6 +88,7 @@ export const Route = createFileRoute("/api/chat")({
           return new Response("JSON inválido", { status: 400 });
         }
         const messages = Array.isArray(body.messages) ? body.messages : [];
+        const latestUserMessage = [...messages].reverse().find((message) => message.role === "user")?.content ?? "";
 
         const upstream = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
           method: "POST",
@@ -97,7 +120,83 @@ export const Route = createFileRoute("/api/chat")({
           return new Response(text || "Erro no chat", { status: upstream.status });
         }
 
-        return new Response(upstream.body, {
+        const checkoutNudge = buildCheckoutNudge(latestUserMessage);
+        const encoder = new TextEncoder();
+        const reader = upstream.body.getReader();
+
+        const stream = new ReadableStream({
+          async start(controller) {
+            let assistantText = "";
+            let buffer = "";
+
+            try {
+              while (true) {
+                const { done, value } = await reader.read();
+                if (done) break;
+
+                buffer += new TextDecoder().decode(value, { stream: true });
+                const parts = buffer.split("\n\n");
+                buffer = parts.pop() ?? "";
+
+                for (const part of parts) {
+                  let isDoneEvent = false;
+
+                  for (const line of part.split("\n")) {
+                    if (!line.startsWith("data:")) continue;
+                    const data = line.slice(5).trim();
+
+                    if (data === "[DONE]") {
+                      isDoneEvent = true;
+                      continue;
+                    }
+
+                    try {
+                      const json = JSON.parse(data);
+                      const delta = json.choices?.[0]?.delta?.content;
+                      if (delta) assistantText += delta;
+                    } catch {
+                      // ignore parse errors from non-json keepalive events
+                    }
+
+                    controller.enqueue(encoder.encode(`${line}\n`));
+                  }
+
+                  if (isDoneEvent) {
+                    const needsCheckoutLink = checkoutNudge && !assistantText.includes(PDF_CHECKOUT_URL) && !assistantText.includes(COMBO_CHECKOUT_URL);
+
+                    if (needsCheckoutLink) {
+                      const payload = JSON.stringify({
+                        choices: [{ delta: { content: checkoutNudge } }],
+                      });
+                      controller.enqueue(encoder.encode(`data: ${payload}\n\n`));
+                    }
+
+                    controller.enqueue(encoder.encode("data: [DONE]\n\n"));
+                  } else {
+                    controller.enqueue(encoder.encode("\n"));
+                  }
+                }
+              }
+
+              const needsCheckoutLink = checkoutNudge && !assistantText.includes(PDF_CHECKOUT_URL) && !assistantText.includes(COMBO_CHECKOUT_URL);
+              if (needsCheckoutLink) {
+                const payload = JSON.stringify({
+                  choices: [{ delta: { content: checkoutNudge } }],
+                });
+                controller.enqueue(encoder.encode(`data: ${payload}\n\n`));
+              }
+
+              controller.enqueue(encoder.encode("data: [DONE]\n\n"));
+              controller.close();
+            } catch (error) {
+              controller.error(error);
+            } finally {
+              reader.releaseLock();
+            }
+          },
+        });
+
+        return new Response(stream, {
           status: 200,
           headers: {
             "Content-Type": "text/event-stream",
