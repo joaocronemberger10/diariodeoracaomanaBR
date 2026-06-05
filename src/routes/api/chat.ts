@@ -214,7 +214,7 @@ export const Route = createFileRoute("/api/chat")({
           body: JSON.stringify({
             model: "google/gemini-3-flash-preview",
             stream: true,
-            messages: [{ role: "system", content: SYSTEM_PROMPT }, ...messages],
+            messages: [{ role: "system", content: buildSystemPrompt(pickAssistantName(messages)) }, ...messages],
           }),
         });
 
