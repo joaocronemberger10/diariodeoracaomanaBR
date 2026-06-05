@@ -191,13 +191,16 @@ export const Route = createFileRoute("/api/chat")({
           return new Response("LOVABLE_API_KEY não configurada", { status: 500 });
         }
 
-        let body: { messages?: ChatMessage[] };
+        let body: { messages?: ChatMessage[]; assistantName?: string };
         try {
           body = await request.json();
         } catch {
           return new Response("JSON inválido", { status: 400 });
         }
         const messages = Array.isArray(body.messages) ? body.messages : [];
+        const requestedName = typeof body.assistantName === "string" ? body.assistantName : "";
+        const assistantName = ASSISTANT_NAMES.find((n) => n.toLowerCase() === requestedName.toLowerCase())
+          ?? pickAssistantName(messages);
         const latestUserMessage = [...messages].reverse().find((message) => message.role === "user")?.content ?? "";
         const directCheckoutReply = buildDirectCheckoutReply(messages, latestUserMessage);
 
@@ -214,7 +217,7 @@ export const Route = createFileRoute("/api/chat")({
           body: JSON.stringify({
             model: "google/gemini-3-flash-preview",
             stream: true,
-            messages: [{ role: "system", content: buildSystemPrompt(pickAssistantName(messages)) }, ...messages],
+            messages: [{ role: "system", content: buildSystemPrompt(assistantName) }, ...messages],
           }),
         });
 
