@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Send, X, Loader2, Sparkles } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { ATTENDANTS, getAttendantByName, type Attendant } from "@/lib/attendants";
 
 type Msg = { role: "user" | "assistant"; content: string };
 
@@ -32,15 +33,40 @@ function renderAssistant(text: string) {
 const WHATSAPP_URL =
   "https://wa.me/5511992268136?text=Olá!%20Tenho%20uma%20dúvida%20sobre%20o%20Diário%20de%20Oração%20Maná%20🙏";
 
-const WELCOME: Msg = {
-  role: "assistant",
-  content:
-    "Olá, que bênção te ver por aqui! 🌿 Sou a assistente do Diário Maná. Posso tirar suas dúvidas sobre o diário, o acesso após a compra ou os métodos A.C.T.S. e S.O.A.P. Como posso te ajudar?",
-};
+const STORAGE_KEY = "mana-attendant";
+
+function loadOrPickAttendant(): Attendant {
+  if (typeof window === "undefined") return ATTENDANTS[0];
+  try {
+    const stored = window.sessionStorage.getItem(STORAGE_KEY);
+    if (stored) return getAttendantByName(stored);
+  } catch {
+    // ignore
+  }
+  const picked = ATTENDANTS[Math.floor(Math.random() * ATTENDANTS.length)];
+  try {
+    window.sessionStorage.setItem(STORAGE_KEY, picked.name);
+  } catch {
+    // ignore
+  }
+  return picked;
+}
+
+function buildWelcome(name: string): Msg {
+  return {
+    role: "assistant",
+    content: `Olá, que bênção te ver por aqui! 🌿 Sou a ${name}, assistente do Diário Maná. Posso tirar suas dúvidas sobre o diário, o acesso após a compra ou os métodos A.C.T.S. e S.O.A.P. Como posso te ajudar?`,
+  };
+}
 
 export function ChatWidget() {
   const [open, setOpen] = useState(false);
-  const [messages, setMessages] = useState<Msg[]>([WELCOME]);
+  const [attendant] = useState<Attendant>(() => loadOrPickAttendant());
+  const [messages, setMessages] = useState<Msg[]>([]);
+
+  useEffect(() => {
+    setMessages([buildWelcome(attendant.name)]);
+  }, [attendant.name]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [mobileKeyboardOffset, setMobileKeyboardOffset] = useState(0);
@@ -139,7 +165,7 @@ export function ChatWidget() {
       const res = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: next }),
+        body: JSON.stringify({ messages: next, assistantName: attendant.name }),
       });
 
       if (!res.ok || !res.body) {
@@ -255,17 +281,24 @@ export function ChatWidget() {
             }}
           >
             <div
-              className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full text-white"
+              className="relative flex h-10 w-10 flex-shrink-0 items-center justify-center overflow-hidden rounded-full"
               style={{
-                background: "linear-gradient(135deg, #f4b9a8, #fad3c4)",
+                background: "#fad3c4",
                 boxShadow: "0 4px 12px -4px rgba(232,165,152,0.5)",
               }}
             >
-              <Sparkles className="h-5 w-5" />
+              <img
+                src={attendant.photo}
+                alt={attendant.name}
+                width={40}
+                height={40}
+                loading="lazy"
+                className="h-full w-full object-cover"
+              />
             </div>
             <div className="min-w-0 flex-1">
               <div className="text-[15px] font-semibold italic" style={{ color: "#4a3530", fontFamily: "Georgia, 'Times New Roman', serif" }}>
-                Assistente Maná
+                {attendant.name}
               </div>
               <div className="mt-0.5 flex items-center gap-1.5 text-xs" style={{ color: "#8a6f66" }}>
                 <span
