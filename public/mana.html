@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, viewport-fit=cover">
 <meta name="description" content="Diário de Oração Maná — Sua jornada diária com Deus de forma estruturada, profunda e transformadora. Versões PDF e Editável.">
 <meta property="og:title" content="Diário de Oração Maná — Minha Jornada com Deus">
 <meta property="og:description" content="Transforme sua vida de oração em apenas 15 minutos por dia.">
@@ -1801,7 +1801,7 @@
   #mana-chat-btn:hover{transform:scale(1.05)}
   @keyframes mana-pulse{0%,100%{opacity:1}50%{opacity:.9}}
   #mana-chat-win{position:fixed;z-index:10000;background:#fff;border:1px solid #f3e7e1;box-shadow:0 25px 60px -12px rgba(120,70,60,.22);display:flex;flex-direction:column;overflow:hidden;font:14px system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#3a2a25}
-  @media (max-width:640px){#mana-chat-win{left:8px;right:8px;bottom:8px;top:8px;border-radius:18px;height:auto;max-height:calc(var(--mana-vh, 1vh) * 100 - 16px)}}
+  @media (max-width:640px){#mana-chat-win{left:8px;right:8px;bottom:8px;top:auto;border-radius:18px;height:min(680px,calc(var(--mana-vh, 1vh) * 100 - 16px));max-height:min(680px,calc(var(--mana-vh, 1vh) * 100 - 16px))}}
   @media (min-width:641px){#mana-chat-win{right:20px;bottom:20px;width:400px;height:620px;border-radius:20px}}
   #mana-chat-backdrop{position:fixed;inset:0;background:rgba(60,30,25,.35);z-index:9999;display:none}
   @media (min-width:641px){#mana-chat-backdrop{display:none !important}}
@@ -1819,7 +1819,7 @@
   .mana-msg.a{align-self:flex-start;background:#fff;color:#3a2a25;border:1px solid #f3e7e1;border-bottom-left-radius:6px;box-shadow:0 1px 3px rgba(120,70,60,.04)}
   #mana-chat-wpp{display:block;text-align:center;padding:10px;background:#fdf1ea;border-top:1px solid #f5e3da;font-size:12px;color:#8a6f66;text-decoration:none;font-weight:500}
   #mana-chat-wpp:hover{background:#fbe4dc;color:#4a3530}
-  #mana-chat-form{display:flex;gap:8px;padding:12px;border-top:1px solid #f3e7e1;background:#fff;align-items:center;position:sticky;bottom:0}
+  #mana-chat-form{display:flex;gap:8px;padding:12px;border-top:1px solid #f3e7e1;background:#fff;align-items:center;position:sticky;bottom:0;padding-bottom:calc(12px + env(safe-area-inset-bottom))}
   #mana-chat-input{flex:1;padding:10px 16px;border:1px solid #f3e7e1;background:#fdf8f4;border-radius:9999px;outline:none;font-size:16px;color:#3a2a25}
   @media (min-width:641px){#mana-chat-input{font-size:14px}}
   #mana-chat-input::placeholder{color:#b8a59e}
