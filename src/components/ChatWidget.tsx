@@ -107,7 +107,6 @@ export function ChatWidget() {
         <button
           onClick={() => setOpen(true)}
           className="fixed right-4 z-50 flex items-center gap-1.5 rounded-full px-4 py-2.5 text-[13px] font-semibold text-white shadow-2xl transition-transform hover:scale-105 animate-pulse sm:bottom-5 sm:right-5 sm:gap-2 sm:px-5 sm:py-3 sm:text-sm"
-          style-bottom="calc(96px + env(safe-area-inset-bottom))"
           style={{
             background: "linear-gradient(135deg, #e8a598, #f5c9b8)",
             boxShadow: "0 10px 30px -10px rgba(232, 165, 152, 0.6)",
