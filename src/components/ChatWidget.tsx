@@ -45,6 +45,7 @@ export function ChatWidget() {
   const [loading, setLoading] = useState(false);
   const [mobileKeyboardOffset, setMobileKeyboardOffset] = useState(0);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
@@ -54,9 +55,29 @@ export function ChatWidget() {
     if (!open || typeof window === "undefined") return;
 
     const previousOverflow = document.body.style.overflow;
+    const previousBodyPosition = document.body.style.position;
+    const previousBodyTop = document.body.style.top;
+    const previousBodyLeft = document.body.style.left;
+    const previousBodyRight = document.body.style.right;
+    const previousBodyWidth = document.body.style.width;
+    const previousHtmlOverflow = document.documentElement.style.overflow;
+    const scrollY = window.scrollY;
+
+    if (window.innerWidth < 640) {
+      document.body.style.position = "fixed";
+      document.body.style.top = `-${scrollY}px`;
+      document.body.style.left = "0";
+      document.body.style.right = "0";
+      document.body.style.width = "100%";
+      document.documentElement.style.overflow = "hidden";
+    }
+
     document.body.style.overflow = "hidden";
 
     const syncViewport = () => {
+      const viewportHeight = window.visualViewport?.height ?? window.innerHeight;
+      document.documentElement.style.setProperty("--mana-vh", `${viewportHeight * 0.01}px`);
+
       if (window.innerWidth >= 640) {
         setMobileKeyboardOffset(0);
         return;
@@ -79,11 +100,30 @@ export function ChatWidget() {
 
     return () => {
       document.body.style.overflow = previousOverflow;
+      document.body.style.position = previousBodyPosition;
+      document.body.style.top = previousBodyTop;
+      document.body.style.left = previousBodyLeft;
+      document.body.style.right = previousBodyRight;
+      document.body.style.width = previousBodyWidth;
+      document.documentElement.style.overflow = previousHtmlOverflow;
       viewport?.removeEventListener("resize", syncViewport);
       viewport?.removeEventListener("scroll", syncViewport);
       window.removeEventListener("resize", syncViewport);
       setMobileKeyboardOffset(0);
+      if (window.innerWidth < 640) {
+        window.scrollTo({ top: scrollY, behavior: "instant" as ScrollBehavior });
+      }
     };
+  }, [open]);
+
+  useEffect(() => {
+    if (!open) return;
+
+    const timer = window.setTimeout(() => {
+      inputRef.current?.focus({ preventScroll: true });
+    }, 60);
+
+    return () => window.clearTimeout(timer);
   }, [open]);
 
   async function send() {
@@ -92,6 +132,7 @@ export function ChatWidget() {
     const next: Msg[] = [...messages, { role: "user", content: text }];
     setMessages(next);
     setInput("");
+    inputRef.current?.blur();
     setLoading(true);
 
     try {
@@ -198,8 +239,10 @@ export function ChatWidget() {
                   left: "8px",
                   right: "8px",
                   top: "8px",
-                  bottom: `${8 + mobileKeyboardOffset}px`,
+                  bottom: "8px",
                   height: "auto",
+                  maxHeight: "calc(var(--mana-vh, 1vh) * 100 - 16px)",
+                  transform: mobileKeyboardOffset ? `translateY(-${Math.min(mobileKeyboardOffset, 320)}px)` : undefined,
                 }
               : {}),
           }}
@@ -301,6 +344,7 @@ export function ChatWidget() {
 
           <div className="flex items-center gap-2 p-3" style={{ background: "#fff", borderTop: "1px solid #f3e7e1" }}>
             <input
+              ref={inputRef}
               value={input}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={(e) => {

@@ -1801,7 +1801,7 @@
   #mana-chat-btn:hover{transform:scale(1.05)}
   @keyframes mana-pulse{0%,100%{opacity:1}50%{opacity:.9}}
   #mana-chat-win{position:fixed;z-index:10000;background:#fff;border:1px solid #f3e7e1;box-shadow:0 25px 60px -12px rgba(120,70,60,.22);display:flex;flex-direction:column;overflow:hidden;font:14px system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#3a2a25}
-  @media (max-width:640px){#mana-chat-win{left:8px;right:8px;bottom:8px;top:8px;border-radius:18px}}
+  @media (max-width:640px){#mana-chat-win{left:8px;right:8px;bottom:8px;top:8px;border-radius:18px;height:auto;max-height:calc(var(--mana-vh, 1vh) * 100 - 16px)}}
   @media (min-width:641px){#mana-chat-win{right:20px;bottom:20px;width:400px;height:620px;border-radius:20px}}
   #mana-chat-backdrop{position:fixed;inset:0;background:rgba(60,30,25,.35);z-index:9999;display:none}
   @media (min-width:641px){#mana-chat-backdrop{display:none !important}}
@@ -1819,7 +1819,7 @@
   .mana-msg.a{align-self:flex-start;background:#fff;color:#3a2a25;border:1px solid #f3e7e1;border-bottom-left-radius:6px;box-shadow:0 1px 3px rgba(120,70,60,.04)}
   #mana-chat-wpp{display:block;text-align:center;padding:10px;background:#fdf1ea;border-top:1px solid #f5e3da;font-size:12px;color:#8a6f66;text-decoration:none;font-weight:500}
   #mana-chat-wpp:hover{background:#fbe4dc;color:#4a3530}
-  #mana-chat-form{display:flex;gap:8px;padding:12px;border-top:1px solid #f3e7e1;background:#fff;align-items:center}
+  #mana-chat-form{display:flex;gap:8px;padding:12px;border-top:1px solid #f3e7e1;background:#fff;align-items:center;position:sticky;bottom:0}
   #mana-chat-input{flex:1;padding:10px 16px;border:1px solid #f3e7e1;background:#fdf8f4;border-radius:9999px;outline:none;font-size:16px;color:#3a2a25}
   @media (min-width:641px){#mana-chat-input{font-size:14px}}
   #mana-chat-input::placeholder{color:#b8a59e}
@@ -1853,7 +1853,7 @@
       form=document.getElementById('mana-chat-form'),input=document.getElementById('mana-chat-input'),
       send=document.getElementById('mana-chat-send');
   var history=[{role:'assistant',content:'Olá, que bênção te ver por aqui! 🌿 Sou a assistente do Diário Maná. Posso tirar suas dúvidas sobre o diário, o acesso após a compra ou os métodos A.C.T.S. e S.O.A.P. Como posso te ajudar?'}];
-  var loading=false,mobileKeyboardOffset=0;
+  var loading=false,mobileKeyboardOffset=0,scrollLockY=0;
   function render(){
     msgs.innerHTML='';
     history.forEach(function(m){
@@ -1882,23 +1882,48 @@
     msgs.scrollTop=msgs.scrollHeight;
   }
   function syncViewport(){
-    if(window.innerWidth>=641){mobileKeyboardOffset=0;win.style.bottom='20px';win.style.top='auto';document.body.style.overflow='';return;}
+    var h=(window.visualViewport&&window.visualViewport.height)||window.innerHeight||document.documentElement.clientHeight||0;
+    if(h) document.documentElement.style.setProperty('--mana-vh',(h*0.01)+'px');
+    if(window.innerWidth>=641){mobileKeyboardOffset=0;win.style.bottom='20px';win.style.top='auto';win.style.transform='';return;}
     var vv=window.visualViewport;
     mobileKeyboardOffset=vv?Math.max(0,window.innerHeight-vv.height-vv.offsetTop):0;
     win.style.top='8px';
-    win.style.bottom=(8+mobileKeyboardOffset)+'px';
-    document.body.style.overflow='hidden';
+    win.style.bottom='8px';
+    win.style.transform=mobileKeyboardOffset?('translateY(-'+Math.min(mobileKeyboardOffset,320)+'px)'):'';
   }
   var bd=document.getElementById('mana-chat-backdrop');
-  function open(){win.style.display='flex';bd.style.display='block';btn.style.display='none';syncViewport();render();}
-  function shut(){win.style.display='none';bd.style.display='none';btn.style.display='flex';mobileKeyboardOffset=0;document.body.style.overflow='';win.style.top='';win.style.bottom=''}
+  function lockPage(){
+    if(window.innerWidth>=641)return;
+    scrollLockY=window.scrollY||window.pageYOffset||0;
+    document.body.style.position='fixed';
+    document.body.style.top='-'+scrollLockY+'px';
+    document.body.style.left='0';
+    document.body.style.right='0';
+    document.body.style.width='100%';
+    document.body.style.overflow='hidden';
+    document.documentElement.style.overflow='hidden';
+    document.body.classList.add('mana-chat-open');
+  }
+  function unlockPage(){
+    document.body.style.position='';
+    document.body.style.top='';
+    document.body.style.left='';
+    document.body.style.right='';
+    document.body.style.width='';
+    document.body.style.overflow='';
+    document.documentElement.style.overflow='';
+    document.body.classList.remove('mana-chat-open');
+    window.scrollTo(0,scrollLockY||0);
+  }
+  function open(){lockPage();win.style.display='flex';bd.style.display='block';btn.style.display='none';syncViewport();render();setTimeout(function(){input.focus({preventScroll:true});},60);}
+  function shut(){win.style.display='none';bd.style.display='none';btn.style.display='flex';mobileKeyboardOffset=0;unlockPage();win.style.top='';win.style.bottom='';win.style.transform=''}
   btn.onclick=open;close.onclick=shut;bd.onclick=shut;
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&win.style.display==='flex')shut();});
   if(window.visualViewport){window.visualViewport.addEventListener('resize',syncViewport);window.visualViewport.addEventListener('scroll',syncViewport);}
   window.addEventListener('resize',syncViewport);
   form.onsubmit=async function(e){
     e.preventDefault();var text=input.value.trim();if(!text||loading)return;
-    history.push({role:'user',content:text});input.value='';loading=true;send.disabled=true;render();
+      history.push({role:'user',content:text});input.value='';loading=true;send.disabled=true;render();if(document.activeElement===input)input.blur();
     try{
       var res=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:history})});
       if(!res.ok||!res.body){
