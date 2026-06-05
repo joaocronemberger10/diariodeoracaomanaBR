@@ -30,9 +30,11 @@ LINKS DE CHECKOUT (envie SEMPRE que o cliente demonstrar interesse em comprar, p
 
 REGRAS OBRIGATÓRIAS AO ENVIAR LINKS (siga à risca):
 - SEMPRE escreva a frase "Segue os links para pagamento, abaixo:" em uma linha sozinha, IMEDIATAMENTE antes dos links. Sem exceção.
-- Use SEMPRE o formato markdown [rótulo amigável](URL) para mascarar o link, em uma linha separada. Exemplos:
-  [Quero o Combo (PDF + Editável) — R$ 69,90](https://pay.kiwify.com.br/qFrKK1X)
-  [Quero a versão PDF — R$ 47,90](https://pay.kiwify.com.br/IqM11KQ)
+- Use SEMPRE o formato markdown [rótulo amigável](URL) para mascarar o link. Coloque cada link em uma linha separada, precedido por um marcador numérico ("1.", "2.") seguido de um espaço, e separe os itens por uma linha em branco para não grudarem visualmente. Exemplo:
+  1. [Quero a versão PDF — R$ 47,90](https://pay.kiwify.com.br/IqM11KQ)
+
+  2. [Quero o Combo (PDF + Editável) — R$ 69,90](https://pay.kiwify.com.br/qFrKK1X)
+- Quando enviar apenas UM link, use "1." na frente dele do mesmo jeito.
 - A URL dentro dos parênteses deve ser EXATA, completa, começando com "https://pay.kiwify.com.br/...". Nunca use placeholders como "[link aqui]", "<url>" ou variações.
 - Nunca exiba a URL crua fora dos parênteses do markdown — o rótulo entre colchetes é o que o cliente vai ver e clicar.
 - Se o cliente ainda estiver em dúvida entre as duas versões, explique brevemente a diferença e envie os DOIS links no formato acima, cada um em sua própria linha.
@@ -116,7 +118,7 @@ function buildDirectCheckoutReply(messages: ChatMessage[], userMessage: string) 
     return [
       "O Combo inclui o PDF para imprimir e a versão editável para usar no celular, tablet ou notebook, com opção de mudar idioma e cores.",
       CHECKOUT_LEAD_IN,
-      COMBO_CHECKOUT_LINK,
+      `1. ${COMBO_CHECKOUT_LINK}`,
       "Você pode pagar no Pix ou em até 12x no cartão. Assim que o pagamento for confirmado, o acesso chega no e-mail cadastrado.",
     ].join("\n\n");
   }
@@ -125,7 +127,7 @@ function buildDirectCheckoutReply(messages: ChatMessage[], userMessage: string) 
     return [
       "A versão PDF é ideal para quem prefere imprimir e escrever à mão.",
       CHECKOUT_LEAD_IN,
-      PDF_CHECKOUT_LINK,
+      `1. ${PDF_CHECKOUT_LINK}`,
       "Você pode pagar no Pix ou em até 12x no cartão. Após a confirmação, o link de acesso chega no e-mail cadastrado.",
     ].join("\n\n");
   }
@@ -133,8 +135,7 @@ function buildDirectCheckoutReply(messages: ChatMessage[], userMessage: string) 
   return [
     "Você pode escolher a versão que fizer mais sentido para você:",
     CHECKOUT_LEAD_IN,
-    PDF_CHECKOUT_LINK,
-    COMBO_CHECKOUT_LINK,
+    `1. ${PDF_CHECKOUT_LINK}\n\n2. ${COMBO_CHECKOUT_LINK}`,
     "A versão PDF custa R$ 47,90 e o Combo custa R$ 69,90. O pagamento pode ser feito no Pix ou em até 12x no cartão, com envio imediato por e-mail após a confirmação.",
   ].join("\n\n");
 }
@@ -155,14 +156,14 @@ function buildCheckoutNudge(messages: ChatMessage[], userMessage: string) {
   const wantsPdf = /(pdf|imprimir|impresso|escrever [àa] m[aã]o)/i.test(`${userMessage} ${recentContext}`);
 
   if (wantsCombo && !wantsPdf) {
-    return `\n\n${CHECKOUT_LEAD_IN}\n\n${COMBO_CHECKOUT_LINK}`;
+    return `\n\n${CHECKOUT_LEAD_IN}\n\n1. ${COMBO_CHECKOUT_LINK}`;
   }
 
   if (wantsPdf && !wantsCombo) {
-    return `\n\n${CHECKOUT_LEAD_IN}\n\n${PDF_CHECKOUT_LINK}`;
+    return `\n\n${CHECKOUT_LEAD_IN}\n\n1. ${PDF_CHECKOUT_LINK}`;
   }
 
-  return `\n\n${CHECKOUT_LEAD_IN}\n${PDF_CHECKOUT_LINK}\n${COMBO_CHECKOUT_LINK}`;
+  return `\n\n${CHECKOUT_LEAD_IN}\n\n1. ${PDF_CHECKOUT_LINK}\n\n2. ${COMBO_CHECKOUT_LINK}`;
 }
 
 export const Route = createFileRoute("/api/chat")({
