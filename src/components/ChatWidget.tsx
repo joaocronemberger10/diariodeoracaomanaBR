@@ -132,6 +132,7 @@ export function ChatWidget() {
     const next: Msg[] = [...messages, { role: "user", content: text }];
     setMessages(next);
     setInput("");
+    inputRef.current?.blur();
     setLoading(true);
 
     try {
@@ -238,8 +239,10 @@ export function ChatWidget() {
                   left: "8px",
                   right: "8px",
                   top: "8px",
-                  bottom: `${8 + mobileKeyboardOffset}px`,
+                  bottom: "8px",
                   height: "auto",
+                  maxHeight: "calc(var(--mana-vh, 1vh) * 100 - 16px)",
+                  transform: mobileKeyboardOffset ? `translateY(-${Math.min(mobileKeyboardOffset, 320)}px)` : undefined,
                 }
               : {}),
           }}
@@ -341,6 +344,7 @@ export function ChatWidget() {
 
           <div className="flex items-center gap-2 p-3" style={{ background: "#fff", borderTop: "1px solid #f3e7e1" }}>
             <input
+              ref={inputRef}
               value={input}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={(e) => {
