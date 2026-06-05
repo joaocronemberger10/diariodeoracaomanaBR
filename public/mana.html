@@ -1968,7 +1968,8 @@ alt=""/></noscript>
   }
   function open(){lockPage();win.style.display='flex';bd.style.display='block';btn.style.display='none';syncViewport();render();}
   function shut(){win.style.display='none';bd.style.display='none';btn.style.display='flex';unlockPage();win.style.top='';win.style.bottom='';win.style.height='';win.style.maxHeight='';win.style.transform=''}
-  btn.onclick=open;close.onclick=shut;bd.onclick=shut;
+  btn.onclick=function(){try{window.fbq&&fbq('track','Contact',{source:'chat_widget'});}catch(_){ } open();};
+  close.onclick=shut;bd.onclick=shut;
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&win.style.display==='flex')shut();});
   if(window.visualViewport){window.visualViewport.addEventListener('resize',syncViewport);window.visualViewport.addEventListener('scroll',syncViewport);}
   window.addEventListener('resize',syncViewport);
