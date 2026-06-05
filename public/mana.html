@@ -1857,7 +1857,12 @@
     msgs.innerHTML='';
     history.forEach(function(m){
       var d=document.createElement('div');d.className='mana-msg '+(m.role==='user'?'u':'a');
-      d.textContent=m.content||'';msgs.appendChild(d);
+      var txt=m.content||'';
+      if(m.role==='assistant'){
+        var esc=txt.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+        d.innerHTML=esc.replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener" style="color:#c44569;text-decoration:underline;font-weight:600">$1</a>');
+      } else { d.textContent=txt; }
+      msgs.appendChild(d);
     });
     if(loading && history[history.length-1].role==='user'){
       var t=document.createElement('div');t.className='mana-msg a';
