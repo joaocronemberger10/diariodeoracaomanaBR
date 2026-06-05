@@ -1859,8 +1859,9 @@
       var d=document.createElement('div');d.className='mana-msg '+(m.role==='user'?'u':'a');
       var txt=m.content||'';
       if(m.role==='assistant'){
-        var esc=txt.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-        d.innerHTML=esc.replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener" style="color:#c44569;text-decoration:underline;font-weight:600">$1</a>');
+        var raw=txt.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,'$2').replace(/\*\*(.*?)\*\*/g,'$1');
+        var esc=raw.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+        d.innerHTML=esc.replace(/(https?:\/\/[^\s<)]+)/g,'<a href="$1" target="_blank" rel="noopener" style="color:#c44569;text-decoration:underline;font-weight:600;word-break:break-all">$1</a>');
       } else { d.textContent=txt; }
       msgs.appendChild(d);
     });
