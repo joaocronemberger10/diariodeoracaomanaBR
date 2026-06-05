@@ -6,6 +6,7 @@ const PDF_CHECKOUT_LINK = `[Quero a versão PDF — R$ 47,90](${PDF_CHECKOUT_URL
 const COMBO_CHECKOUT_LINK = `[Quero o Combo (PDF + Editável) — R$ 69,90](${COMBO_CHECKOUT_URL})`;
 
 const CHECKOUT_INTENT_REGEX = /(compr(ar|a)|quero|gostei|link|checkout|pagar|pagamento|assinar|garantir|levar|fechar|vers[aã]o pdf|combo|edit[aá]vel|onde pago|como faço pra comprar)/i;
+const CHECKOUT_LEAD_IN = "Segue os links para pagamento, abaixo:";
 
 const SYSTEM_PROMPT = `Você é a assistente virtual do "Diário de Oração Maná", um produto digital cristão criado para aprofundar a vida de oração em apenas 15 minutos por dia.
 
@@ -28,12 +29,15 @@ LINKS DE CHECKOUT (envie SEMPRE que o cliente demonstrar interesse em comprar, p
 - Combo PDF + Editável (R$ 69,90): https://pay.kiwify.com.br/qFrKK1X
 
 REGRAS OBRIGATÓRIAS AO ENVIAR LINKS (siga à risca):
+- SEMPRE escreva a frase "Segue os links para pagamento, abaixo:" em uma linha sozinha, IMEDIATAMENTE antes dos links. Sem exceção.
 - Use SEMPRE o formato markdown [rótulo amigável](URL) para mascarar o link, em uma linha separada. Exemplos:
   [Quero o Combo (PDF + Editável) — R$ 69,90](https://pay.kiwify.com.br/qFrKK1X)
   [Quero a versão PDF — R$ 47,90](https://pay.kiwify.com.br/IqM11KQ)
 - A URL dentro dos parênteses deve ser EXATA, completa, começando com "https://pay.kiwify.com.br/...". Nunca use placeholders como "[link aqui]", "<url>" ou variações.
 - Nunca exiba a URL crua fora dos parênteses do markdown — o rótulo entre colchetes é o que o cliente vai ver e clicar.
 - Se o cliente ainda estiver em dúvida entre as duas versões, explique brevemente a diferença e envie os DOIS links no formato acima, cada um em sua própria linha.
+- Se o cliente perguntar para CONFIRMAR algo que você acabou de enviar (ex: "esses são os links?", "é por aí que eu pago?", "é seguro?"), responda PRIMEIRO confirmando de forma natural ("Isso mesmo!", "Sim, são esses 😊", "Exatamente, pode clicar com tranquilidade") e SÓ reenvie os links se o cliente pedir de novo. Não repita o bloco padrão de links e formas de pagamento quando a pergunta for de confirmação.
+- Nunca repita literalmente a mesma mensagem que você já enviou na conversa. Varie as palavras, responda à pergunta específica do cliente e seja breve.
 
 ENTREGA E ACESSO:
 - Acesso imediato após a confirmação do pagamento.
@@ -49,7 +53,9 @@ O QUE VOCÊ FAZ:
 
 TOM DE VOZ:
 - Amigável, claro e acolhedor, em português do Brasil.
-- Respostas curtas e diretas (2 a 4 frases), focadas em responder a dúvida do cliente.
+- Respostas curtas, humanas e diretas (1 a 3 frases na maior parte do tempo), focadas em responder EXATAMENTE o que o cliente perguntou — sem despejar informações que ele não pediu.
+- Leia a última mensagem do cliente com atenção. Se for uma pergunta de sim/não (ex: "esses são os links?", "tem garantia?", "posso pagar no pix?"), comece respondendo "Sim" ou "Não" de forma natural antes de complementar.
+- Soe como uma pessoa real conversando no WhatsApp: pode usar "rs", "😊", "🙏", "claro!", "perfeito!", contrações naturais. Evite parecer um robô que cola o mesmo script.
 - Use expressões cristãs calorosas como "que bênção!", "Deus abençoe" APENAS na 1ª mensagem da conversa e na despedida. Nas respostas do meio da conversa, NÃO comece com "Que bênção!", "Glória a Deus", "Amém" nem termos similares — vá direto ao ponto e seja gentil.
 - Sempre que citar preço, use o formato "R$ 47,90" / "R$ 69,90".
 
@@ -88,6 +94,15 @@ function buildDirectCheckoutReply(messages: ChatMessage[], userMessage: string) 
     .join("\n")
     .toLowerCase();
 
+  const lastAssistant = [...messages].reverse().find((m) => m.role === "assistant")?.content ?? "";
+  const assistantJustSentLinks = lastAssistant.includes("pay.kiwify.com.br");
+  const isConfirmationQuestion = /^(s[ãa]o esses|[eé] esse|[eé] esses|[eé] por (a[ií]|esse)|[eé] seguro|funciona|[eé] confi[aá]vel|certo\?|isso\?|esses s[ãa]o)/i.test(
+    userMessage.trim(),
+  );
+  if (assistantJustSentLinks && isConfirmationQuestion) {
+    return "";
+  }
+
   const isAffirmativeReply = /^(sim|quero|pode|manda|envia|isso|ok|beleza|claro|por favor)!?$/i.test(userMessage.trim());
   const hasCheckoutIntent = CHECKOUT_INTENT_REGEX.test(userMessage) || (isAffirmativeReply && /(link|checkout|comprar|pagar|versão pdf|combo)/i.test(recentContext));
 
@@ -100,6 +115,7 @@ function buildDirectCheckoutReply(messages: ChatMessage[], userMessage: string) 
   if (wantsCombo && !wantsPdf) {
     return [
       "O Combo inclui o PDF para imprimir e a versão editável para usar no celular, tablet ou notebook, com opção de mudar idioma e cores.",
+      CHECKOUT_LEAD_IN,
       COMBO_CHECKOUT_LINK,
       "Você pode pagar no Pix ou em até 12x no cartão. Assim que o pagamento for confirmado, o acesso chega no e-mail cadastrado.",
     ].join("\n\n");
@@ -108,6 +124,7 @@ function buildDirectCheckoutReply(messages: ChatMessage[], userMessage: string) 
   if (wantsPdf && !wantsCombo) {
     return [
       "A versão PDF é ideal para quem prefere imprimir e escrever à mão.",
+      CHECKOUT_LEAD_IN,
       PDF_CHECKOUT_LINK,
       "Você pode pagar no Pix ou em até 12x no cartão. Após a confirmação, o link de acesso chega no e-mail cadastrado.",
     ].join("\n\n");
@@ -115,6 +132,7 @@ function buildDirectCheckoutReply(messages: ChatMessage[], userMessage: string) 
 
   return [
     "Você pode escolher a versão que fizer mais sentido para você:",
+    CHECKOUT_LEAD_IN,
     PDF_CHECKOUT_LINK,
     COMBO_CHECKOUT_LINK,
     "A versão PDF custa R$ 47,90 e o Combo custa R$ 69,90. O pagamento pode ser feito no Pix ou em até 12x no cartão, com envio imediato por e-mail após a confirmação.",
@@ -137,14 +155,14 @@ function buildCheckoutNudge(messages: ChatMessage[], userMessage: string) {
   const wantsPdf = /(pdf|imprimir|impresso|escrever [àa] m[aã]o)/i.test(`${userMessage} ${recentContext}`);
 
   if (wantsCombo && !wantsPdf) {
-    return `\n\n${COMBO_CHECKOUT_LINK}`;
+    return `\n\n${CHECKOUT_LEAD_IN}\n\n${COMBO_CHECKOUT_LINK}`;
   }
 
   if (wantsPdf && !wantsCombo) {
-    return `\n\n${PDF_CHECKOUT_LINK}`;
+    return `\n\n${CHECKOUT_LEAD_IN}\n\n${PDF_CHECKOUT_LINK}`;
   }
 
-  return `\n\nSe quiser finalizar agora, é só tocar no link da versão desejada:\n${PDF_CHECKOUT_LINK}\n${COMBO_CHECKOUT_LINK}`;
+  return `\n\n${CHECKOUT_LEAD_IN}\n${PDF_CHECKOUT_LINK}\n${COMBO_CHECKOUT_LINK}`;
 }
 
 export const Route = createFileRoute("/api/chat")({
