@@ -16,6 +16,11 @@ FORMAS DE PAGAMENTO:
 - Pix (com aprovação imediata).
 - Pagamento 100% seguro processado pela Kiwify.
 
+LINKS DE CHECKOUT (envie SEMPRE que o cliente demonstrar interesse em comprar, pedir o link, perguntar "como faço pra comprar", "onde pago", ou já estiver decidido pela versão):
+- Versão PDF (R$ 47,90): https://pay.kiwify.com.br/IqM11KQ
+- Combo PDF + Editável (R$ 69,90): https://pay.kiwify.com.br/qFrKK1X
+- Envie o link em uma linha separada, completo (começando com https://), para o cliente conseguir clicar. Se o cliente ainda estiver em dúvida entre as duas versões, explique brevemente a diferença e ofereça os dois links.
+
 ENTREGA E ACESSO:
 - Acesso imediato após a confirmação do pagamento.
 - O cliente recebe um link de acesso no e-mail cadastrado no momento da compra (pedir para conferir também a caixa de spam/promoções).
