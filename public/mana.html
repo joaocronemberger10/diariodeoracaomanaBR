@@ -24,7 +24,7 @@ fbq('track', 'PageView');
 src="https://www.facebook.com/tr?id=821073614000521&ev=PageView&noscript=1"
 alt=""/></noscript>
 <!-- End Meta Pixel Code -->
-<!-- Meta Pixel: Lead tracking on CTAs -->
+<!-- Meta Pixel: Lead & Checkout tracking on CTAs -->
 <script>
 document.addEventListener('click',function(e){
   var a=e.target&&e.target.closest?e.target.closest('a'):null;
@@ -36,15 +36,24 @@ document.addEventListener('click',function(e){
   try{
     if(window.fbq){
       var label=(a.textContent||'').trim().slice(0,80);
-      fbq('track','Lead',{
-        content_name:label||'CTA',
-        destination: isKiwify?'kiwify':'oferta'
-      });
+      if(isKiwify){
+        fbq('track','InitiateCheckout',{
+          content_name:label||'Compra Kiwify',
+          content_ids:['mana-diario-oracao'],
+          content_type:'product',
+          currency:'BRL'
+        });
+      }else{
+        fbq('track','Lead',{
+          content_name:label||'CTA',
+          destination:'oferta'
+        });
+      }
     }
   }catch(_){ }
 },true);
 </script>
-<!-- End Meta Pixel: Lead tracking -->
+<!-- End Meta Pixel: Lead & Checkout tracking -->
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400&family=Lato:wght@300;400;700;900&display=swap" rel="stylesheet">
 <style>
   :root {
