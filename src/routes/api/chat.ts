@@ -94,6 +94,15 @@ function buildDirectCheckoutReply(messages: ChatMessage[], userMessage: string) 
     .join("\n")
     .toLowerCase();
 
+  const lastAssistant = [...messages].reverse().find((m) => m.role === "assistant")?.content ?? "";
+  const assistantJustSentLinks = lastAssistant.includes("pay.kiwify.com.br");
+  const isConfirmationQuestion = /^(s[ãa]o esses|[eé] esse|[eé] esses|[eé] por (a[ií]|esse)|[eé] seguro|funciona|[eé] confi[aá]vel|certo\?|isso\?|esses s[ãa]o)/i.test(
+    userMessage.trim(),
+  );
+  if (assistantJustSentLinks && isConfirmationQuestion) {
+    return "";
+  }
+
   const isAffirmativeReply = /^(sim|quero|pode|manda|envia|isso|ok|beleza|claro|por favor)!?$/i.test(userMessage.trim());
   const hasCheckoutIntent = CHECKOUT_INTENT_REGEX.test(userMessage) || (isAffirmativeReply && /(link|checkout|comprar|pagar|versão pdf|combo)/i.test(recentContext));
 
