@@ -36,11 +36,48 @@ export function ChatWidget() {
   const [messages, setMessages] = useState<Msg[]>([WELCOME]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
+  const [mobileKeyboardOffset, setMobileKeyboardOffset] = useState(0);
   const scrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
   }, [messages, loading]);
+
+  useEffect(() => {
+    if (!open || typeof window === "undefined") return;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    const syncViewport = () => {
+      if (window.innerWidth >= 640) {
+        setMobileKeyboardOffset(0);
+        return;
+      }
+
+      const viewport = window.visualViewport;
+      const keyboardInset = viewport
+        ? Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop)
+        : 0;
+
+      setMobileKeyboardOffset(keyboardInset);
+    };
+
+    syncViewport();
+
+    const viewport = window.visualViewport;
+    viewport?.addEventListener("resize", syncViewport);
+    viewport?.addEventListener("scroll", syncViewport);
+    window.addEventListener("resize", syncViewport);
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      viewport?.removeEventListener("resize", syncViewport);
+      viewport?.removeEventListener("scroll", syncViewport);
+      window.removeEventListener("resize", syncViewport);
+      setMobileKeyboardOffset(0);
+    };
+  }, [open]);
 
   async function send() {
     const text = input.trim();
@@ -149,6 +186,15 @@ export function ChatWidget() {
             border: "1px solid #f3e7e1",
             color: "#3a2a25",
             boxShadow: "0 25px 60px -12px rgba(120,70,60,0.22)",
+            ...(typeof window !== "undefined" && window.innerWidth < 640
+              ? {
+                  left: "8px",
+                  right: "8px",
+                  top: "8px",
+                  bottom: `${8 + mobileKeyboardOffset}px`,
+                  height: "auto",
+                }
+              : {}),
           }}
         >
           <div
@@ -257,7 +303,7 @@ export function ChatWidget() {
                 }
               }}
               placeholder="Digite sua mensagem..."
-              className="flex-1 rounded-full px-4 py-2.5 text-sm outline-none transition-all"
+              className="flex-1 rounded-full px-4 py-2.5 text-base outline-none transition-all sm:text-sm"
               style={{
                 background: "#fdf8f4",
                 border: "1px solid #f3e7e1",

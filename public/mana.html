@@ -1820,7 +1820,8 @@
   #mana-chat-wpp{display:block;text-align:center;padding:10px;background:#fdf1ea;border-top:1px solid #f5e3da;font-size:12px;color:#8a6f66;text-decoration:none;font-weight:500}
   #mana-chat-wpp:hover{background:#fbe4dc;color:#4a3530}
   #mana-chat-form{display:flex;gap:8px;padding:12px;border-top:1px solid #f3e7e1;background:#fff;align-items:center}
-  #mana-chat-input{flex:1;padding:10px 16px;border:1px solid #f3e7e1;background:#fdf8f4;border-radius:9999px;outline:none;font-size:14px;color:#3a2a25}
+  #mana-chat-input{flex:1;padding:10px 16px;border:1px solid #f3e7e1;background:#fdf8f4;border-radius:9999px;outline:none;font-size:16px;color:#3a2a25}
+  @media (min-width:641px){#mana-chat-input{font-size:14px}}
   #mana-chat-input::placeholder{color:#b8a59e}
   #mana-chat-input:focus{border-color:#f4b9a8;background:#fff;box-shadow:0 0 0 3px rgba(244,185,168,.15)}
   #mana-chat-send{border:0;border-radius:50%;width:40px;height:40px;cursor:pointer;color:#fff;background:linear-gradient(135deg,#f4b9a8,#e8a598);font-size:15px;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 10px -2px rgba(232,165,152,.4)}
@@ -1841,7 +1842,7 @@
   <div id="mana-chat-msgs"></div>
   <a id="mana-chat-wpp" href="https://wa.me/5511992268136?text=Olá!%20Tenho%20uma%20dúvida%20sobre%20o%20Diário%20de%20Oração%20Maná%20🙏" target="_blank" rel="noopener">Prefere falar por WhatsApp? Toque aqui</a>
   <form id="mana-chat-form">
-    <input id="mana-chat-input" placeholder="Digite sua mensagem..." autocomplete="off"/>
+    <input id="mana-chat-input" placeholder="Digite sua mensagem..." autocomplete="off" autocapitalize="sentences" enterkeyhint="send"/>
     <button id="mana-chat-send" type="submit" aria-label="Enviar">➤</button>
   </form>
 </div>
@@ -1852,7 +1853,7 @@
       form=document.getElementById('mana-chat-form'),input=document.getElementById('mana-chat-input'),
       send=document.getElementById('mana-chat-send');
   var history=[{role:'assistant',content:'Olá, que bênção te ver por aqui! 🌿 Sou a assistente do Diário Maná. Posso tirar suas dúvidas sobre o diário, o acesso após a compra ou os métodos A.C.T.S. e S.O.A.P. Como posso te ajudar?'}];
-  var loading=false;
+  var loading=false,mobileKeyboardOffset=0;
   function render(){
     msgs.innerHTML='';
     history.forEach(function(m){
@@ -1872,11 +1873,21 @@
     }
     msgs.scrollTop=msgs.scrollHeight;
   }
+  function syncViewport(){
+    if(window.innerWidth>=641){mobileKeyboardOffset=0;win.style.bottom='20px';win.style.top='auto';document.body.style.overflow='';return;}
+    var vv=window.visualViewport;
+    mobileKeyboardOffset=vv?Math.max(0,window.innerHeight-vv.height-vv.offsetTop):0;
+    win.style.top='8px';
+    win.style.bottom=(8+mobileKeyboardOffset)+'px';
+    document.body.style.overflow='hidden';
+  }
   var bd=document.getElementById('mana-chat-backdrop');
-  function open(){win.style.display='flex';bd.style.display='block';btn.style.display='none';render();setTimeout(function(){input.focus()},50)}
-  function shut(){win.style.display='none';bd.style.display='none';btn.style.display='flex'}
+  function open(){win.style.display='flex';bd.style.display='block';btn.style.display='none';syncViewport();render();}
+  function shut(){win.style.display='none';bd.style.display='none';btn.style.display='flex';mobileKeyboardOffset=0;document.body.style.overflow='';win.style.top='';win.style.bottom=''}
   btn.onclick=open;close.onclick=shut;bd.onclick=shut;
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&win.style.display==='flex')shut();});
+  if(window.visualViewport){window.visualViewport.addEventListener('resize',syncViewport);window.visualViewport.addEventListener('scroll',syncViewport);}
+  window.addEventListener('resize',syncViewport);
   form.onsubmit=async function(e){
     e.preventDefault();var text=input.value.trim();if(!text||loading)return;
     history.push({role:'user',content:text});input.value='';loading=true;send.disabled=true;render();
