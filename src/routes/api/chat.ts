@@ -116,7 +116,7 @@ function buildDirectCheckoutReply(messages: ChatMessage[], userMessage: string) 
     return [
       "O Combo inclui o PDF para imprimir e a versão editável para usar no celular, tablet ou notebook, com opção de mudar idioma e cores.",
       CHECKOUT_LEAD_IN,
-      COMBO_CHECKOUT_LINK,
+      `1. ${COMBO_CHECKOUT_LINK}`,
       "Você pode pagar no Pix ou em até 12x no cartão. Assim que o pagamento for confirmado, o acesso chega no e-mail cadastrado.",
     ].join("\n\n");
   }
@@ -125,7 +125,7 @@ function buildDirectCheckoutReply(messages: ChatMessage[], userMessage: string) 
     return [
       "A versão PDF é ideal para quem prefere imprimir e escrever à mão.",
       CHECKOUT_LEAD_IN,
-      PDF_CHECKOUT_LINK,
+      `1. ${PDF_CHECKOUT_LINK}`,
       "Você pode pagar no Pix ou em até 12x no cartão. Após a confirmação, o link de acesso chega no e-mail cadastrado.",
     ].join("\n\n");
   }
@@ -133,8 +133,7 @@ function buildDirectCheckoutReply(messages: ChatMessage[], userMessage: string) 
   return [
     "Você pode escolher a versão que fizer mais sentido para você:",
     CHECKOUT_LEAD_IN,
-    PDF_CHECKOUT_LINK,
-    COMBO_CHECKOUT_LINK,
+    `1. ${PDF_CHECKOUT_LINK}\n\n2. ${COMBO_CHECKOUT_LINK}`,
     "A versão PDF custa R$ 47,90 e o Combo custa R$ 69,90. O pagamento pode ser feito no Pix ou em até 12x no cartão, com envio imediato por e-mail após a confirmação.",
   ].join("\n\n");
 }
@@ -155,14 +154,14 @@ function buildCheckoutNudge(messages: ChatMessage[], userMessage: string) {
   const wantsPdf = /(pdf|imprimir|impresso|escrever [àa] m[aã]o)/i.test(`${userMessage} ${recentContext}`);
 
   if (wantsCombo && !wantsPdf) {
-    return `\n\n${CHECKOUT_LEAD_IN}\n\n${COMBO_CHECKOUT_LINK}`;
+    return `\n\n${CHECKOUT_LEAD_IN}\n\n1. ${COMBO_CHECKOUT_LINK}`;
   }
 
   if (wantsPdf && !wantsCombo) {
-    return `\n\n${CHECKOUT_LEAD_IN}\n\n${PDF_CHECKOUT_LINK}`;
+    return `\n\n${CHECKOUT_LEAD_IN}\n\n1. ${PDF_CHECKOUT_LINK}`;
   }
 
-  return `\n\n${CHECKOUT_LEAD_IN}\n${PDF_CHECKOUT_LINK}\n${COMBO_CHECKOUT_LINK}`;
+  return `\n\n${CHECKOUT_LEAD_IN}\n\n1. ${PDF_CHECKOUT_LINK}\n\n2. ${COMBO_CHECKOUT_LINK}`;
 }
 
 export const Route = createFileRoute("/api/chat")({
