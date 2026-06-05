@@ -1860,9 +1860,17 @@
       var d=document.createElement('div');d.className='mana-msg '+(m.role==='user'?'u':'a');
       var txt=m.content||'';
       if(m.role==='assistant'){
-        var raw=txt.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,'$2').replace(/\*\*(.*?)\*\*/g,'$1');
-        var esc=raw.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-        d.innerHTML=esc.replace(/(https?:\/\/[^\s<)]+)/g,'<a href="$1" target="_blank" rel="noopener" style="color:#c44569;text-decoration:underline;font-weight:600;word-break:break-all">$1</a>');
+        var raw=txt.replace(/\*\*(.*?)\*\*/g,'$1');
+        function escHtml(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+        var html='';var lastIdx=0;var re=/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)|(https?:\/\/[^\s)]+)/g;var mm;
+        while((mm=re.exec(raw))!==null){
+          if(mm.index>lastIdx) html+=escHtml(raw.slice(lastIdx,mm.index));
+          var url=mm[2]||mm[3];var label=mm[1]||url;
+          html+='<a href="'+escHtml(url)+'" target="_blank" rel="noopener" style="color:#c44569;text-decoration:underline;font-weight:600;word-break:break-all">'+escHtml(label)+'</a>';
+          lastIdx=mm.index+mm[0].length;
+        }
+        if(lastIdx<raw.length) html+=escHtml(raw.slice(lastIdx));
+        d.innerHTML=html;
       } else { d.textContent=txt; }
       msgs.appendChild(d);
     });

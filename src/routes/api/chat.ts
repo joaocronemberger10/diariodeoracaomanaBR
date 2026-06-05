@@ -26,12 +26,12 @@ LINKS DE CHECKOUT (envie SEMPRE que o cliente demonstrar interesse em comprar, p
 - Combo PDF + Editável (R$ 69,90): https://pay.kiwify.com.br/qFrKK1X
 
 REGRAS OBRIGATÓRIAS AO ENVIAR LINKS (siga à risca):
-- Cole a URL EXATA, completa, começando com "https://pay.kiwify.com.br/...". Copie e cole o endereço inteiro como está acima.
-- NUNCA escreva placeholders como "[Inserir Link]", "[link aqui]", "(link)", "<url>" ou qualquer texto entre colchetes/parênteses no lugar do endereço.
-- NUNCA use sintaxe de markdown para o link (nada de [texto](url) e nada de **negrito**). Escreva o link em texto puro, em uma linha separada, assim:
-  Combo (PDF + Editável) — R$ 69,90:
-  https://pay.kiwify.com.br/qFrKK1X
-- Se o cliente ainda estiver em dúvida entre as duas versões, explique brevemente a diferença e envie os DOIS links em texto puro, cada um em sua própria linha.
+- Use SEMPRE o formato markdown [rótulo amigável](URL) para mascarar o link, em uma linha separada. Exemplos:
+  [Quero o Combo (PDF + Editável) — R$ 69,90](https://pay.kiwify.com.br/qFrKK1X)
+  [Quero a versão PDF — R$ 47,90](https://pay.kiwify.com.br/IqM11KQ)
+- A URL dentro dos parênteses deve ser EXATA, completa, começando com "https://pay.kiwify.com.br/...". Nunca use placeholders como "[link aqui]", "<url>" ou variações.
+- Nunca exiba a URL crua fora dos parênteses do markdown — o rótulo entre colchetes é o que o cliente vai ver e clicar.
+- Se o cliente ainda estiver em dúvida entre as duas versões, explique brevemente a diferença e envie os DOIS links no formato acima, cada um em sua própria linha.
 
 ENTREGA E ACESSO:
 - Acesso imediato após a confirmação do pagamento.
@@ -71,14 +71,14 @@ function buildCheckoutNudge(messages: ChatMessage[], userMessage: string) {
   const wantsPdf = /(pdf|imprimir|impresso|escrever [àa] m[aã]o)/i.test(`${userMessage} ${recentContext}`);
 
   if (wantsCombo && !wantsPdf) {
-    return `\n\nLink de checkout do Combo (PDF + Editável) — R$ 69,90:\n${COMBO_CHECKOUT_URL}`;
+    return `\n\n[Quero o Combo (PDF + Editável) — R$ 69,90](${COMBO_CHECKOUT_URL})`;
   }
 
   if (wantsPdf && !wantsCombo) {
-    return `\n\nLink de checkout da versão PDF — R$ 47,90:\n${PDF_CHECKOUT_URL}`;
+    return `\n\n[Quero a versão PDF — R$ 47,90](${PDF_CHECKOUT_URL})`;
   }
 
-  return `\n\nSe quiser finalizar agora, estes são os links de checkout:\nVersão PDF — R$ 47,90:\n${PDF_CHECKOUT_URL}\n\nCombo (PDF + Editável) — R$ 69,90:\n${COMBO_CHECKOUT_URL}`;
+  return `\n\nSe quiser finalizar agora, é só tocar no link da versão desejada:\n[Quero a versão PDF — R$ 47,90](${PDF_CHECKOUT_URL})\n[Quero o Combo (PDF + Editável) — R$ 69,90](${COMBO_CHECKOUT_URL})`;
 }
 
 export const Route = createFileRoute("/api/chat")({
