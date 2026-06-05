@@ -2,6 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 
 const PDF_CHECKOUT_URL = "https://pay.kiwify.com.br/IqM11KQ";
 const COMBO_CHECKOUT_URL = "https://pay.kiwify.com.br/qFrKK1X";
+const PDF_CHECKOUT_LINK = `[Quero a versão PDF — R$ 47,90](${PDF_CHECKOUT_URL})`;
+const COMBO_CHECKOUT_LINK = `[Quero o Combo (PDF + Editável) — R$ 69,90](${COMBO_CHECKOUT_URL})`;
 
 const CHECKOUT_INTENT_REGEX = /(compr(ar|a)|quero|gostei|link|checkout|pagar|pagamento|assinar|garantir|levar|fechar|vers[aã]o pdf|combo|edit[aá]vel|onde pago|como faço pra comprar)/i;
 
@@ -55,6 +57,70 @@ NÃO FAÇA: inventar preços, prazos ou promoções; prometer reembolso fora dos
 
 type ChatMessage = { role: "system" | "user" | "assistant"; content: string };
 
+function createSseTextResponse(content: string) {
+  const encoder = new TextEncoder();
+  const payload = JSON.stringify({
+    choices: [{ delta: { role: "assistant", content } }],
+  });
+
+  const stream = new ReadableStream({
+    start(controller) {
+      controller.enqueue(encoder.encode(`data: ${payload}\n\n`));
+      controller.enqueue(encoder.encode("data: [DONE]\n\n"));
+      controller.close();
+    },
+  });
+
+  return new Response(stream, {
+    status: 200,
+    headers: {
+      "Content-Type": "text/event-stream",
+      "Cache-Control": "no-cache",
+      Connection: "keep-alive",
+    },
+  });
+}
+
+function buildDirectCheckoutReply(messages: ChatMessage[], userMessage: string) {
+  const recentContext = messages
+    .slice(-6)
+    .map((message) => message.content)
+    .join("\n")
+    .toLowerCase();
+
+  const isAffirmativeReply = /^(sim|quero|pode|manda|envia|isso|ok|beleza|claro|por favor)!?$/i.test(userMessage.trim());
+  const hasCheckoutIntent = CHECKOUT_INTENT_REGEX.test(userMessage) || (isAffirmativeReply && /(link|checkout|comprar|pagar|versão pdf|combo)/i.test(recentContext));
+
+  if (!hasCheckoutIntent) return "";
+
+  const combinedContext = `${userMessage} ${recentContext}`;
+  const wantsCombo = /(combo|edit[aá]vel|celular|tablet|notebook)/i.test(combinedContext);
+  const wantsPdf = /(pdf|imprimir|impresso|escrever [àa] m[aã]o)/i.test(combinedContext);
+
+  if (wantsCombo && !wantsPdf) {
+    return [
+      "O Combo inclui o PDF para imprimir e a versão editável para usar no celular, tablet ou notebook, com opção de mudar idioma e cores.",
+      COMBO_CHECKOUT_LINK,
+      "Você pode pagar no Pix ou em até 12x no cartão. Assim que o pagamento for confirmado, o acesso chega no e-mail cadastrado.",
+    ].join("\n\n");
+  }
+
+  if (wantsPdf && !wantsCombo) {
+    return [
+      "A versão PDF é ideal para quem prefere imprimir e escrever à mão.",
+      PDF_CHECKOUT_LINK,
+      "Você pode pagar no Pix ou em até 12x no cartão. Após a confirmação, o link de acesso chega no e-mail cadastrado.",
+    ].join("\n\n");
+  }
+
+  return [
+    "Você pode escolher a versão que fizer mais sentido para você:",
+    PDF_CHECKOUT_LINK,
+    COMBO_CHECKOUT_LINK,
+    "A versão PDF custa R$ 47,90 e o Combo custa R$ 69,90. O pagamento pode ser feito no Pix ou em até 12x no cartão, com envio imediato por e-mail após a confirmação.",
+  ].join("\n\n");
+}
+
 function buildCheckoutNudge(messages: ChatMessage[], userMessage: string) {
   const recentContext = messages
     .slice(-6)
@@ -71,14 +137,14 @@ function buildCheckoutNudge(messages: ChatMessage[], userMessage: string) {
   const wantsPdf = /(pdf|imprimir|impresso|escrever [àa] m[aã]o)/i.test(`${userMessage} ${recentContext}`);
 
   if (wantsCombo && !wantsPdf) {
-    return `\n\n[Quero o Combo (PDF + Editável) — R$ 69,90](${COMBO_CHECKOUT_URL})`;
+    return `\n\n${COMBO_CHECKOUT_LINK}`;
   }
 
   if (wantsPdf && !wantsCombo) {
-    return `\n\n[Quero a versão PDF — R$ 47,90](${PDF_CHECKOUT_URL})`;
+    return `\n\n${PDF_CHECKOUT_LINK}`;
   }
 
-  return `\n\nSe quiser finalizar agora, é só tocar no link da versão desejada:\n[Quero a versão PDF — R$ 47,90](${PDF_CHECKOUT_URL})\n[Quero o Combo (PDF + Editável) — R$ 69,90](${COMBO_CHECKOUT_URL})`;
+  return `\n\nSe quiser finalizar agora, é só tocar no link da versão desejada:\n${PDF_CHECKOUT_LINK}\n${COMBO_CHECKOUT_LINK}`;
 }
 
 export const Route = createFileRoute("/api/chat")({
@@ -98,6 +164,11 @@ export const Route = createFileRoute("/api/chat")({
         }
         const messages = Array.isArray(body.messages) ? body.messages : [];
         const latestUserMessage = [...messages].reverse().find((message) => message.role === "user")?.content ?? "";
+        const directCheckoutReply = buildDirectCheckoutReply(messages, latestUserMessage);
+
+        if (directCheckoutReply) {
+          return createSseTextResponse(directCheckoutReply);
+        }
 
         const upstream = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
           method: "POST",
