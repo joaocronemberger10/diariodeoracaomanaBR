@@ -55,11 +55,20 @@ NÃO FAÇA: inventar preços, prazos ou promoções; prometer reembolso fora dos
 
 type ChatMessage = { role: "system" | "user" | "assistant"; content: string };
 
-function buildCheckoutNudge(userMessage: string) {
-  if (!CHECKOUT_INTENT_REGEX.test(userMessage)) return "";
+function buildCheckoutNudge(messages: ChatMessage[], userMessage: string) {
+  const recentContext = messages
+    .slice(-6)
+    .map((message) => message.content)
+    .join("\n")
+    .toLowerCase();
 
-  const wantsCombo = /(combo|edit[aá]vel|celular|tablet|notebook)/i.test(userMessage);
-  const wantsPdf = /(pdf|imprimir|impresso|escrever [àa] m[aã]o)/i.test(userMessage);
+  const isAffirmativeReply = /^(sim|quero|pode|manda|envia|isso|ok|beleza|claro|por favor)!?$/i.test(userMessage.trim());
+  const hasCheckoutIntent = CHECKOUT_INTENT_REGEX.test(userMessage) || (isAffirmativeReply && /(link|checkout|comprar|pagar|versão pdf|combo)/i.test(recentContext));
+
+  if (!hasCheckoutIntent) return "";
+
+  const wantsCombo = /(combo|edit[aá]vel|celular|tablet|notebook)/i.test(`${userMessage} ${recentContext}`);
+  const wantsPdf = /(pdf|imprimir|impresso|escrever [àa] m[aã]o)/i.test(`${userMessage} ${recentContext}`);
 
   if (wantsCombo && !wantsPdf) {
     return `\n\nLink de checkout do Combo (PDF + Editável) — R$ 69,90:\n${COMBO_CHECKOUT_URL}`;
@@ -120,7 +129,7 @@ export const Route = createFileRoute("/api/chat")({
           return new Response(text || "Erro no chat", { status: upstream.status });
         }
 
-        const checkoutNudge = buildCheckoutNudge(latestUserMessage);
+        const checkoutNudge = buildCheckoutNudge(messages, latestUserMessage);
         const encoder = new TextEncoder();
         const reader = upstream.body.getReader();
 
@@ -128,6 +137,7 @@ export const Route = createFileRoute("/api/chat")({
           async start(controller) {
             let assistantText = "";
             let buffer = "";
+            let doneSent = false;
 
             try {
               while (true) {
@@ -172,6 +182,7 @@ export const Route = createFileRoute("/api/chat")({
                     }
 
                     controller.enqueue(encoder.encode("data: [DONE]\n\n"));
+                    doneSent = true;
                   } else {
                     controller.enqueue(encoder.encode("\n"));
                   }
@@ -179,14 +190,16 @@ export const Route = createFileRoute("/api/chat")({
               }
 
               const needsCheckoutLink = checkoutNudge && !assistantText.includes(PDF_CHECKOUT_URL) && !assistantText.includes(COMBO_CHECKOUT_URL);
-              if (needsCheckoutLink) {
+              if (needsCheckoutLink && !doneSent) {
                 const payload = JSON.stringify({
                   choices: [{ delta: { content: checkoutNudge } }],
                 });
                 controller.enqueue(encoder.encode(`data: ${payload}\n\n`));
               }
 
-              controller.enqueue(encoder.encode("data: [DONE]\n\n"));
+              if (!doneSent) {
+                controller.enqueue(encoder.encode("data: [DONE]\n\n"));
+              }
               controller.close();
             } catch (error) {
               controller.error(error);
