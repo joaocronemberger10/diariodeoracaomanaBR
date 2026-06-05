@@ -62,7 +62,11 @@ function buildWelcome(name: string): Msg {
 export function ChatWidget() {
   const [open, setOpen] = useState(false);
   const [attendant] = useState<Attendant>(() => loadOrPickAttendant());
-  const [messages, setMessages] = useState<Msg[]>(() => [buildWelcome(loadOrPickAttendant().name)]);
+  const [messages, setMessages] = useState<Msg[]>([]);
+
+  useEffect(() => {
+    setMessages([buildWelcome(attendant.name)]);
+  }, [attendant.name]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [mobileKeyboardOffset, setMobileKeyboardOffset] = useState(0);
