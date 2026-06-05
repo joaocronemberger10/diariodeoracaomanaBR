@@ -17,7 +17,7 @@ SOBRE O PRODUTO:
 
 VERSÕES E PREÇOS:
 - Versão PDF: R$ 47,90. Arquivo em PDF para imprimir e escrever à mão.
-- Combo (PDF + Versão Editável): R$ 69,90. Inclui o PDF para imprimir + a versão editável, que o cliente acessa direto no celular, tablet ou notebook (sem precisar imprimir), com opção de mudar o idioma e escolher cores/temas de layout. É a opção mais completa.
+- Combo (PDF + Versão Editável): R$ 69,90. Inclui o PDF para imprimir + a versão editável, que o cliente acessa direto no celular, tablet ou notebook (sem precisar imprimir), com opção de mudar o idioma e escolher cores/temas de layout. Funciona como um aplicativo no dispositivo que for usar. É a opção mais completa.
 
 FORMAS DE PAGAMENTO:
 - Cartão de crédito em até 12x.
