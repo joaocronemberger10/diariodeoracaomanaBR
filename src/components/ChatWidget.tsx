@@ -4,6 +4,19 @@ import { cn } from "@/lib/utils";
 
 type Msg = { role: "user" | "assistant"; content: string };
 
+function renderAssistant(text: string) {
+  const parts = text.split(/(https?:\/\/[^\s]+)/g);
+  return parts.map((p, i) =>
+    /^https?:\/\//.test(p) ? (
+      <a key={i} href={p} target="_blank" rel="noopener noreferrer" style={{ color: "#c44569", textDecoration: "underline", fontWeight: 600 }}>
+        {p}
+      </a>
+    ) : (
+      <span key={i}>{p}</span>
+    ),
+  );
+}
+
 const WHATSAPP_URL =
   "https://wa.me/5511992268136?text=Olá!%20Tenho%20uma%20dúvida%20sobre%20o%20Diário%20de%20Oração%20Maná%20🙏";
 
@@ -196,7 +209,9 @@ export function ChatWidget() {
                         }
                   }
                 >
-                  {m.content || (loading && i === messages.length - 1 ? "…" : "")}
+                  {m.role === "assistant"
+                    ? (m.content ? renderAssistant(m.content) : (loading && i === messages.length - 1 ? "…" : ""))
+                    : m.content}
                 </div>
               </div>
             ))}
