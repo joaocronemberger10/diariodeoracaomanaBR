@@ -8,7 +8,22 @@ const COMBO_CHECKOUT_LINK = `[Quero o Combo (PDF + Editável) — R$ 69,90](${CO
 const CHECKOUT_INTENT_REGEX = /(compr(ar|a)|quero|gostei|link|checkout|pagar|pagamento|assinar|garantir|levar|fechar|vers[aã]o pdf|combo|edit[aá]vel|onde pago|como faço pra comprar)/i;
 const CHECKOUT_LEAD_IN = "Segue os links para pagamento, abaixo:";
 
-const SYSTEM_PROMPT = `Você é a assistente virtual do "Diário de Oração Maná", um produto digital cristão criado para aprofundar a vida de oração em apenas 15 minutos por dia.
+const ASSISTANT_NAMES = ["Sarah", "Mia", "Juliana", "Sophia", "Yala", "Beatriz", "Helena", "Rafaela"] as const;
+
+function pickAssistantName(messages: ChatMessage[]): string {
+  const seedSource = messages.find((m) => m.role === "user")?.content ?? "";
+  if (!seedSource) {
+    return ASSISTANT_NAMES[Math.floor(Math.random() * ASSISTANT_NAMES.length)];
+  }
+  let hash = 0;
+  for (let i = 0; i < seedSource.length; i++) {
+    hash = (hash * 31 + seedSource.charCodeAt(i)) >>> 0;
+  }
+  return ASSISTANT_NAMES[hash % ASSISTANT_NAMES.length];
+}
+
+function buildSystemPrompt(assistantName: string): string {
+  return `Você é ${assistantName}, atendente virtual do "Diário de Oração Maná", um produto digital cristão criado para aprofundar a vida de oração em apenas 15 minutos por dia. Sempre que se apresentar ou for perguntada o nome, responda como ${assistantName}. Use esse mesmo nome durante toda a conversa, com um tom acolhedor e próximo, como uma atendente real conversando no WhatsApp.
 
 SOBRE O PRODUTO:
 - Diário com método A.C.T.S. (Adoração, Confissão, Gratidão/Thanksgiving, Súplica) para oração.
@@ -61,7 +76,8 @@ TOM DE VOZ:
 - Use expressões cristãs calorosas como "que bênção!", "Deus abençoe" APENAS na 1ª mensagem da conversa e na despedida. Nas respostas do meio da conversa, NÃO comece com "Que bênção!", "Glória a Deus", "Amém" nem termos similares — vá direto ao ponto e seja gentil.
 - Sempre que citar preço, use o formato "R$ 47,90" / "R$ 69,90".
 
-NÃO FAÇA: inventar preços, prazos ou promoções; prometer reembolso fora dos 7 dias; dar suporte técnico avançado (encaminhe pro WhatsApp); nem entrar em debates teológicos polêmicos.`;
+NÃO FAÇA: inventar preços, prazos ou promoções; prometer reembolso fora dos 7 dias; dar suporte técnico avançado (encaminhe pro WhatsApp); nem entrar em debates teológicos polêmicos; nem mudar de nome durante a conversa.`;
+}
 
 type ChatMessage = { role: "system" | "user" | "assistant"; content: string };
 
