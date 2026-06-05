@@ -5,10 +5,15 @@ import { cn } from "@/lib/utils";
 type Msg = { role: "user" | "assistant"; content: string };
 
 function renderAssistant(text: string) {
-  const parts = text.split(/(https?:\/\/[^\s]+)/g);
+  // 1) Convert markdown links [label](url) -> just the url so it becomes clickable.
+  let t = text.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, "$2");
+  // 2) Strip **bold** markers.
+  t = t.replace(/\*\*(.*?)\*\*/g, "$1");
+  // 3) Split by URL and render as anchors.
+  const parts = t.split(/(https?:\/\/[^\s)]+)/g);
   return parts.map((p, i) =>
     /^https?:\/\//.test(p) ? (
-      <a key={i} href={p} target="_blank" rel="noopener noreferrer" style={{ color: "#c44569", textDecoration: "underline", fontWeight: 600 }}>
+      <a key={i} href={p} target="_blank" rel="noopener noreferrer" style={{ color: "#c44569", textDecoration: "underline", fontWeight: 600, wordBreak: "break-all" }}>
         {p}
       </a>
     ) : (
