@@ -2,8 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 
 const PDF_CHECKOUT_URL = "https://pay.kiwify.com.br/IqM11KQ";
 const COMBO_CHECKOUT_URL = "https://pay.kiwify.com.br/qFrKK1X";
-const PDF_CHECKOUT_LINK = `[Quero a versão PDF — R$ 47,90](${PDF_CHECKOUT_URL})`;
-const COMBO_CHECKOUT_LINK = `[Quero o Combo (PDF + Editável) — R$ 69,90](${COMBO_CHECKOUT_URL})`;
+const PDF_CHECKOUT_LINK = `[Quero a versão PDF — R$ 19,90](${PDF_CHECKOUT_URL})`;
+const COMBO_CHECKOUT_LINK = `[Quero o Combo (PDF + Editável) — R$ 29,90](${COMBO_CHECKOUT_URL})`;
 
 const CHECKOUT_INTENT_REGEX = /(compr(ar|a)|quero|gostei|link|checkout|pagar|pagamento|assinar|garantir|levar|fechar|vers[aã]o pdf|combo|edit[aá]vel|onde pago|como faço pra comprar)/i;
 const CHECKOUT_LEAD_IN = "Segue os links para pagamento, abaixo:";
@@ -31,8 +31,8 @@ SOBRE O PRODUTO:
 - Tem versículo do dia, lista de pedidos e lista de gratidão.
 
 VERSÕES E PREÇOS:
-- Versão PDF: R$ 47,90. Arquivo em PDF para imprimir e escrever à mão.
-- Combo (PDF + Versão Editável): R$ 69,90. Inclui o PDF para imprimir + a versão editável, que o cliente acessa direto no celular, tablet ou notebook (sem precisar imprimir), com opção de mudar o idioma e escolher cores/temas de layout. Funciona como um aplicativo no dispositivo que for usar. É a opção mais completa.
+- Versão PDF: R$ 19,90. Arquivo em PDF para imprimir e escrever à mão.
+- Combo (PDF + Versão Editável): R$ 29,90. Inclui o PDF para imprimir + a versão editável, que o cliente acessa direto no celular, tablet ou notebook (sem precisar imprimir), com opção de mudar o idioma e escolher cores/temas de layout. Funciona como um aplicativo no dispositivo que for usar. É a opção mais completa.
 
 FORMAS DE PAGAMENTO:
 - Cartão de crédito em até 12x.
@@ -40,15 +40,15 @@ FORMAS DE PAGAMENTO:
 - Pagamento 100% seguro processado pela Kiwify.
 
 LINKS DE CHECKOUT (envie SEMPRE que o cliente demonstrar interesse em comprar, pedir o link, perguntar "como faço pra comprar", "onde pago", ou já estiver decidido pela versão):
-- Versão PDF (R$ 47,90): https://pay.kiwify.com.br/IqM11KQ
-- Combo PDF + Editável (R$ 69,90): https://pay.kiwify.com.br/qFrKK1X
+- Versão PDF (R$ 19,90): https://pay.kiwify.com.br/IqM11KQ
+- Combo PDF + Editável (R$ 29,90): https://pay.kiwify.com.br/qFrKK1X
 
 REGRAS OBRIGATÓRIAS AO ENVIAR LINKS (siga à risca):
 - SEMPRE escreva a frase "Segue os links para pagamento, abaixo:" em uma linha sozinha, IMEDIATAMENTE antes dos links. Sem exceção.
 - Use SEMPRE o formato markdown [rótulo amigável](URL) para mascarar o link. Coloque cada link em uma linha separada, precedido por um marcador numérico ("1.", "2.") seguido de um espaço, e separe os itens por uma linha em branco para não grudarem visualmente. Exemplo:
-  1. [Quero a versão PDF — R$ 47,90](https://pay.kiwify.com.br/IqM11KQ)
+  1. [Quero a versão PDF — R$ 19,90](https://pay.kiwify.com.br/IqM11KQ)
 
-  2. [Quero o Combo (PDF + Editável) — R$ 69,90](https://pay.kiwify.com.br/qFrKK1X)
+  2. [Quero o Combo (PDF + Editável) — R$ 29,90](https://pay.kiwify.com.br/qFrKK1X)
 - Quando enviar apenas UM link, use "1." na frente dele do mesmo jeito.
 - A URL dentro dos parênteses deve ser EXATA, completa, começando com "https://pay.kiwify.com.br/...". Nunca use placeholders como "[link aqui]", "<url>" ou variações.
 - Nunca exiba a URL crua fora dos parênteses do markdown — o rótulo entre colchetes é o que o cliente vai ver e clicar.
@@ -74,7 +74,7 @@ TOM DE VOZ:
 - Leia a última mensagem do cliente com atenção. Se for uma pergunta de sim/não (ex: "esses são os links?", "tem garantia?", "posso pagar no pix?"), comece respondendo "Sim" ou "Não" de forma natural antes de complementar.
 - Soe como uma pessoa real conversando no WhatsApp: pode usar "rs", "😊", "🙏", "claro!", "perfeito!", contrações naturais. Evite parecer um robô que cola o mesmo script.
 - Use expressões cristãs calorosas como "que bênção!", "Deus abençoe" APENAS na 1ª mensagem da conversa e na despedida. Nas respostas do meio da conversa, NÃO comece com "Que bênção!", "Glória a Deus", "Amém" nem termos similares — vá direto ao ponto e seja gentil.
-- Sempre que citar preço, use o formato "R$ 47,90" / "R$ 69,90".
+- Sempre que citar preço, use o formato "R$ 19,90" / "R$ 29,90".
 
 NÃO FAÇA: inventar preços, prazos ou promoções; prometer reembolso fora dos 7 dias; dar suporte técnico avançado (encaminhe pro WhatsApp); nem entrar em debates teológicos polêmicos; nem mudar de nome durante a conversa.`;
 }
@@ -152,7 +152,7 @@ function buildDirectCheckoutReply(messages: ChatMessage[], userMessage: string) 
     "Você pode escolher a versão que fizer mais sentido para você:",
     CHECKOUT_LEAD_IN,
     `1. ${PDF_CHECKOUT_LINK}\n\n2. ${COMBO_CHECKOUT_LINK}`,
-    "A versão PDF custa R$ 47,90 e o Combo custa R$ 69,90. O pagamento pode ser feito no Pix ou em até 12x no cartão, com envio imediato por e-mail após a confirmação.",
+    "A versão PDF custa R$ 19,90 e o Combo custa R$ 29,90. O pagamento pode ser feito no Pix ou em até 12x no cartão, com envio imediato por e-mail após a confirmação.",
   ].join("\n\n");
 }
 
