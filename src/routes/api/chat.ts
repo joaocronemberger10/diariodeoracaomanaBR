@@ -135,7 +135,7 @@ function buildDirectCheckoutReply(messages: ChatMessage[], userMessage: string) 
       "O Combo inclui o PDF para imprimir e a versão editável para usar no celular, tablet ou notebook. Ela funciona como um aplicativo no dispositivo que você escolher, com opção de mudar idioma e cores.",
       CHECKOUT_LEAD_IN,
       `1. ${COMBO_CHECKOUT_LINK}`,
-      "Você pode pagar no Pix ou em até 12x no cartão. Assim que o pagamento for confirmado, o acesso chega no e-mail cadastrado.",
+      "Você pode pagar no pix ou cartão de crédito. Assim que o pagamento for confirmado, o acesso chega no e-mail cadastrado.",
     ].join("\n\n");
   }
 
@@ -144,7 +144,7 @@ function buildDirectCheckoutReply(messages: ChatMessage[], userMessage: string) 
       "A versão PDF é ideal para quem prefere imprimir e escrever à mão.",
       CHECKOUT_LEAD_IN,
       `1. ${PDF_CHECKOUT_LINK}`,
-      "Você pode pagar no Pix ou em até 12x no cartão. Após a confirmação, o link de acesso chega no e-mail cadastrado.",
+      "Você pode pagar no pix ou cartão de crédito. Após a confirmação, o link de acesso chega no e-mail cadastrado.",
     ].join("\n\n");
   }
 
@@ -152,7 +152,7 @@ function buildDirectCheckoutReply(messages: ChatMessage[], userMessage: string) 
     "Você pode escolher a versão que fizer mais sentido para você:",
     CHECKOUT_LEAD_IN,
     `1. ${PDF_CHECKOUT_LINK}\n\n2. ${COMBO_CHECKOUT_LINK}`,
-    "A versão PDF custa R$ 19,90 e o Combo custa R$ 29,90. O pagamento pode ser feito no Pix ou em até 12x no cartão, com envio imediato por e-mail após a confirmação.",
+    "A versão PDF custa R$ 19,90 e o Combo custa R$ 29,90. O pagamento pode ser feito no pix ou cartão de crédito, com envio imediato por e-mail após a confirmação.",
   ].join("\n\n");
 }
 
