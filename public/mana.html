@@ -63,6 +63,44 @@ document.addEventListener('click',function(e){
 },true);
 </script>
 <!-- End Meta Pixel: Lead & Checkout tracking -->
+<!-- Microsoft Clarity: custom events -->
+<script>
+(function(){
+  function sendClarityEvent(name){
+    if(window.clarity && window.clarity.q){
+      window.clarity("event", name);
+    }
+  }
+  // CTA clicks
+  document.addEventListener('click', function(e){
+    var a = e.target && e.target.closest ? e.target.closest('a') : null;
+    if(!a) return;
+    var href = a.getAttribute('href') || '';
+    if(href.indexOf('#oferta') !== -1 || href.indexOf('kiwify') !== -1){
+      sendClarityEvent('cta_click');
+    }
+  }, true);
+  // Scroll to pricing section
+  var ofertaSeen = false;
+  var ofertaEl = document.getElementById('oferta');
+  function checkOferta(){
+    if(ofertaSeen) return;
+    if(!ofertaEl){
+      ofertaEl = document.getElementById('oferta');
+    }
+    if(ofertaEl){
+      var rect = ofertaEl.getBoundingClientRect();
+      if(rect.top < window.innerHeight && rect.bottom > 0){
+        ofertaSeen = true;
+        sendClarityEvent('view_pricing');
+      }
+    }
+  }
+  window.addEventListener('scroll', checkOferta, {passive:true});
+  window.addEventListener('load', checkOferta);
+})();
+</script>
+<!-- End Microsoft Clarity: custom events -->
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400&family=Lato:wght@300;400;700;900&display=swap" rel="stylesheet">
 <style>
   :root {
