@@ -32,7 +32,7 @@ SOBRE O PRODUTO:
 
 VERSÕES E PREÇOS:
 - Versão PDF: R$ 19,90. Arquivo em PDF para imprimir e escrever à mão.
-- Combo (PDF + Versão Editável): R$ 29,90. Inclui o PDF para imprimir + a versão editável, que o cliente acessa direto no celular, tablet ou notebook (sem precisar imprimir), com opção de mudar o idioma e escolher cores/temas de layout. Funciona como um aplicativo no dispositivo que for usar. É a opção mais completa.
+- Combo (PDF + Aplicativo Digital): R$ 29,90. Inclui o PDF para imprimir + o aplicativo digital, que o cliente acessa direto no celular, tablet ou notebook (sem precisar imprimir), com opção de mudar o idioma e escolher cores/temas de layout. Funciona como um aplicativo no dispositivo que for usar. É a opção mais completa.
 
 FORMAS DE PAGAMENTO:
 - Cartão de crédito em até 12x.
@@ -41,14 +41,14 @@ FORMAS DE PAGAMENTO:
 
 LINKS DE CHECKOUT (envie SEMPRE que o cliente demonstrar interesse em comprar, pedir o link, perguntar "como faço pra comprar", "onde pago", ou já estiver decidido pela versão):
 - Versão PDF (R$ 19,90): https://pay.kiwify.com.br/IqM11KQ
-- Combo PDF + Editável (R$ 29,90): https://pay.kiwify.com.br/qFrKK1X
+- Combo PDF + Aplicativo (R$ 29,90): https://pay.kiwify.com.br/qFrKK1X
 
 REGRAS OBRIGATÓRIAS AO ENVIAR LINKS (siga à risca):
 - SEMPRE escreva a frase "Segue os links para pagamento, abaixo:" em uma linha sozinha, IMEDIATAMENTE antes dos links. Sem exceção.
 - Use SEMPRE o formato markdown [rótulo amigável](URL) para mascarar o link. Coloque cada link em uma linha separada, precedido por um marcador numérico ("1.", "2.") seguido de um espaço, e separe os itens por uma linha em branco para não grudarem visualmente. Exemplo:
   1. [Quero a versão PDF — R$ 19,90](https://pay.kiwify.com.br/IqM11KQ)
 
-  2. [Quero o Combo (PDF + Editável) — R$ 29,90](https://pay.kiwify.com.br/qFrKK1X)
+  2. [Quero o Combo (PDF + Aplicativo) — R$ 29,90](https://pay.kiwify.com.br/qFrKK1X)
 - Quando enviar apenas UM link, use "1." na frente dele do mesmo jeito.
 - A URL dentro dos parênteses deve ser EXATA, completa, começando com "https://pay.kiwify.com.br/...". Nunca use placeholders como "[link aqui]", "<url>" ou variações.
 - Nunca exiba a URL crua fora dos parênteses do markdown — o rótulo entre colchetes é o que o cliente vai ver e clicar.
@@ -127,12 +127,12 @@ function buildDirectCheckoutReply(messages: ChatMessage[], userMessage: string) 
   if (!hasCheckoutIntent) return "";
 
   const combinedContext = `${userMessage} ${recentContext}`;
-  const wantsCombo = /(combo|edit[aá]vel|celular|tablet|notebook)/i.test(combinedContext);
+  const wantsCombo = /(combo|aplicativo|app|digital|celular|tablet|notebook)/i.test(combinedContext);
   const wantsPdf = /(pdf|imprimir|impresso|escrever [àa] m[aã]o)/i.test(combinedContext);
 
   if (wantsCombo && !wantsPdf) {
     return [
-      "O Combo inclui o PDF para imprimir e a versão editável para usar no celular, tablet ou notebook. Ela funciona como um aplicativo no dispositivo que você escolher, com opção de mudar idioma e cores.",
+      "O Combo inclui o PDF para imprimir e o aplicativo digital para usar no celular, tablet ou notebook. Ele funciona como um aplicativo no dispositivo que você escolher, com opção de mudar idioma e cores.",
       CHECKOUT_LEAD_IN,
       `1. ${COMBO_CHECKOUT_LINK}`,
       "Você pode pagar no pix ou cartão de crédito. Assim que o pagamento for confirmado, o acesso chega no e-mail cadastrado.",
@@ -168,7 +168,7 @@ function buildCheckoutNudge(messages: ChatMessage[], userMessage: string) {
 
   if (!hasCheckoutIntent) return "";
 
-  const wantsCombo = /(combo|edit[aá]vel|celular|tablet|notebook)/i.test(`${userMessage} ${recentContext}`);
+  const wantsCombo = /(combo|aplicativo|app|digital|celular|tablet|notebook)/i.test(`${userMessage} ${recentContext}`);
   const wantsPdf = /(pdf|imprimir|impresso|escrever [àa] m[aã]o)/i.test(`${userMessage} ${recentContext}`);
 
   if (wantsCombo && !wantsPdf) {
