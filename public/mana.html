@@ -1525,62 +1525,32 @@ document.addEventListener('click',function(e){
   <div class="container">
     <div class="section-head-center">
       <span class="section-tag">O que está incluso</span>
-      <h2 class="section-title">10 seções pensadas para <em>aprofundar sua fé</em>.</h2>
+      <h2 class="section-title">10 seções para <em>aprofundar sua fé</em>.</h2>
       <p class="section-lead" style="text-align:center;">Cada página foi desenhada com propósito — para te conduzir, dia após dia, ao encontro com Deus.</p>
     </div>
 
-    <div class="included-grid">
-      <div class="included-card">
-        <div class="num">01</div>
-        <h4>Versículo do Dia</h4>
-        <p>Espaço para meditar e refletir sobre a Palavra escolhida para hoje.</p>
-      </div>
-      <div class="included-card">
-        <div class="num">02</div>
-        <h4>Oração Guiada A.C.T.S.</h4>
-        <p>Adoração, Confissão, Gratidão e Súplica em quatro passos claros.</p>
-      </div>
-      <div class="included-card">
-        <div class="num">03</div>
-        <h4>Lista de Pedidos</h4>
-        <p>Interceda por pessoas e situações com barra de progresso.</p>
-      </div>
-      <div class="included-card">
-        <div class="num">04</div>
-        <h4>Estudo S.O.A.P.</h4>
-        <p>Aprofunde sua leitura bíblica em 4 etapas estruturadas.</p>
-      </div>
-      <div class="included-card">
-        <div class="num">05</div>
-        <h4>Gratidão Diária</h4>
-        <p>Conte 6 bênçãos do dia e cultive um coração agradecido.</p>
-      </div>
-      <div class="included-card">
-        <div class="num">06</div>
-        <h4>Orações Respondidas</h4>
-        <p>Celebre as obras de Deus e fortaleça sua fé com testemunhos.</p>
-      </div>
-      <div class="included-card">
-        <div class="num">07</div>
-        <h4>Anotações do Sermão</h4>
-        <p>Registre tema, referências e o que Deus falou no culto.</p>
-      </div>
-      <div class="included-card">
-        <div class="num">08</div>
-        <h4>Rastreador Semanal</h4>
-        <p>Acompanhe oração, leitura, comunhão e adoração em 7 dias.</p>
-      </div>
-      <div class="included-card">
-        <div class="num">09</div>
-        <h4>Reflexão Pessoal</h4>
-        <p>Perguntas guiadas para um diálogo profundo com Deus.</p>
-      </div>
-      <div class="included-card">
-        <div class="num">10</div>
-        <h4>Oração do Coração</h4>
-        <p>Espaço livre para sua oração espontânea e íntima.</p>
-      </div>
+    <div class="included-grid included-grid--compact">
+      <div class="included-card"><div class="num">01</div><h4>Versículo do Dia</h4><p>Medite na Palavra escolhida para hoje.</p></div>
+      <div class="included-card"><div class="num">02</div><h4>Oração Guiada A.C.T.S.</h4><p>Adoração, Confissão, Gratidão e Súplica.</p></div>
+      <div class="included-card"><div class="num">03</div><h4>Lista de Pedidos</h4><p>Interceda com barra de progresso.</p></div>
+      <div class="included-card"><div class="num">04</div><h4>Estudo S.O.A.P.</h4><p>Leitura bíblica em 4 etapas.</p></div>
+      <div class="included-card"><div class="num">05</div><h4>Gratidão Diária</h4><p>Conte 6 bênçãos do dia.</p></div>
+      <div class="included-card"><div class="num">06</div><h4>Orações Respondidas</h4><p>Celebre as obras de Deus.</p></div>
+      <div class="included-card"><div class="num">07</div><h4>Anotações do Sermão</h4><p>Registre o que Deus falou no culto.</p></div>
+      <div class="included-card"><div class="num">08</div><h4>Rastreador Semanal</h4><p>Acompanhe seus hábitos espirituais.</p></div>
+      <div class="included-card"><div class="num">09</div><h4>Reflexão Pessoal</h4><p>Perguntas guiadas com Deus.</p></div>
+      <div class="included-card"><div class="num">10</div><h4>Oração do Coração</h4><p>Espaço livre para oração íntima.</p></div>
     </div>
+    <style>
+      .included-grid--compact{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;}
+      .included-grid--compact .included-card{padding:14px 14px;border-radius:12px;}
+      .included-grid--compact .num{font-size:14px;margin-bottom:4px;opacity:.7;}
+      .included-grid--compact h4{font-size:15px;margin:2px 0 4px;line-height:1.2;}
+      .included-grid--compact p{font-size:13px;line-height:1.35;margin:0;}
+      @media (min-width: 768px){
+        .included-grid--compact{grid-template-columns:repeat(5,1fr);gap:14px;}
+      }
+    </style>
   </div>
 </section>
 
