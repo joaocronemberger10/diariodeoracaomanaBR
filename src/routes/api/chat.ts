@@ -3,9 +3,9 @@ import { createFileRoute } from "@tanstack/react-router";
 const PDF_CHECKOUT_URL = "https://pay.kiwify.com.br/IqM11KQ";
 const COMBO_CHECKOUT_URL = "https://pay.kiwify.com.br/qFrKK1X";
 const PDF_CHECKOUT_LINK = `[Quero a versão PDF — R$ 19,90](${PDF_CHECKOUT_URL})`;
-const COMBO_CHECKOUT_LINK = `[Quero o Combo (PDF + Editável) — R$ 29,90](${COMBO_CHECKOUT_URL})`;
+const COMBO_CHECKOUT_LINK = `[Quero o Combo (PDF + Aplicativo) — R$ 29,90](${COMBO_CHECKOUT_URL})`;
 
-const CHECKOUT_INTENT_REGEX = /(compr(ar|a)|quero|gostei|link|checkout|pagar|pagamento|assinar|garantir|levar|fechar|vers[aã]o pdf|combo|edit[aá]vel|onde pago|como faço pra comprar)/i;
+const CHECKOUT_INTENT_REGEX = /(compr(ar|a)|quero|gostei|link|checkout|pagar|pagamento|assinar|garantir|levar|fechar|vers[aã]o pdf|combo|aplicativo|app|digital|onde pago|como faço pra comprar)/i;
 const CHECKOUT_LEAD_IN = "Segue os links para pagamento, abaixo:";
 
 const ASSISTANT_NAMES = ["Sarah", "Mia", "Juliana", "Sophia", "Yala", "Beatriz", "Helena", "Rafaela"] as const;
