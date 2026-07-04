@@ -1596,7 +1596,11 @@ document.addEventListener('click',function(e){
         </ul>
       </div>
       <div class="solution-image">
-        <img src="/img/solution.webp" loading="lazy" decoding="async" alt="Diário de Oração Maná impresso aberto mostrando as páginas internas">
+        <picture>
+          <source type="image/avif" srcset="/img/solution-640.avif 640w, /img/solution.avif 900w" sizes="(max-width: 767px) 100vw, 600px">
+          <source type="image/webp" srcset="/img/solution-640.webp 640w, /img/solution.webp 900w" sizes="(max-width: 767px) 100vw, 600px">
+          <img src="/img/solution.webp" loading="lazy" decoding="async" alt="Diário de Oração Maná impresso aberto mostrando as páginas internas">
+        </picture>
       </div>
     </div>
   </div>
@@ -1641,7 +1645,11 @@ document.addEventListener('click',function(e){
   <div class="container">
     <div class="preview-grid">
       <div class="preview-image">
-        <img src="/img/preview.webp" loading="lazy" decoding="async" alt="Diário de Oração Maná versão editável no notebook e tablet">
+        <picture>
+          <source type="image/avif" srcset="/img/preview-640.avif 640w, /img/preview.avif 900w" sizes="(max-width: 767px) 100vw, 600px">
+          <source type="image/webp" srcset="/img/preview-640.webp 640w, /img/preview.webp 900w" sizes="(max-width: 767px) 100vw, 600px">
+          <img src="/img/preview.webp" loading="lazy" decoding="async" alt="Diário de Oração Maná no aplicativo digital no notebook e tablet">
+        </picture>
       </div>
       <div>
         <span class="section-tag">Aplicativo Digital (exclusivo)</span>
