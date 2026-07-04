@@ -1423,6 +1423,8 @@ document.addEventListener('click',function(e){
   }
   .reveal.visible { opacity: 1; transform: translateY(0); }
 </style>
+  <link rel="preload" as="image" href="/img/hero.webp" fetchpriority="high">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 </head>
 <body>
 
@@ -1465,7 +1467,7 @@ document.addEventListener('click',function(e){
       </div>
     </div>
     <div class="hero-image-wrap">
-      <img src="/img/hero.webp" alt="Diário de Oração Maná aberto sobre uma Bíblia com café e eucalipto">
+      <img src="/img/hero.webp" width="900" height="900" fetchpriority="high" decoding="async" alt="Diário de Oração Maná aberto sobre uma Bíblia com café e eucalipto">
       <div class="hero-badge">
         <span>A PARTIR DE</span>
         <span class="big">R$ 19,90</span>
@@ -1486,7 +1488,7 @@ document.addEventListener('click',function(e){
         <div class="stars">★★★★★</div>
         <p class="test-text">"Eu estava tentando ter uma rotina de oração há meses sem sucesso. Em uma semana com o Maná já senti a diferença. Hoje minha família toda usa."</p>
         <div class="test-author">
-          <div class="test-avatar"><img src="/img/test1.webp" alt="Foto de Ana Maria S."></div>
+          <div class="test-avatar"><img src="/img/test1.webp" loading="lazy" decoding="async" alt="Foto de Ana Maria S."></div>
           <div>
             <div class="test-name">Ana Maria S.</div>
             <div class="test-meta">São Paulo · SP</div>
@@ -1497,7 +1499,7 @@ document.addEventListener('click',function(e){
         <div class="stars">★★★★★</div>
         <p class="test-text">"A divisão A.C.T.S. e S.O.A.P. transformou meu tempo com Deus. Saí do "não sei o que orar" para diálogos profundos todos os dias."</p>
         <div class="test-author">
-          <div class="test-avatar"><img src="/img/test2.webp" alt="Foto de Júlia R."></div>
+          <div class="test-avatar"><img src="/img/test2.webp" loading="lazy" decoding="async" alt="Foto de Júlia R."></div>
           <div>
             <div class="test-name">Júlia R.</div>
             <div class="test-meta">Belo Horizonte · MG</div>
@@ -1508,7 +1510,7 @@ document.addEventListener('click',function(e){
         <div class="stars">★★★★★</div>
         <p class="test-text">"Comprei o aplicativo digital e uso direto no celular. Levo no metrô, no trabalho, em qualquer lugar. Vale cada centavo."</p>
         <div class="test-author">
-          <div class="test-avatar"><img src="/img/test3.webp" alt="Foto de Paulo C."></div>
+          <div class="test-avatar"><img src="/img/test3.webp" loading="lazy" decoding="async" alt="Foto de Paulo C."></div>
           <div>
             <div class="test-name">Paulo C.</div>
             <div class="test-meta">Curitiba · PR</div>
@@ -1561,7 +1563,7 @@ document.addEventListener('click',function(e){
         </ul>
       </div>
       <div class="solution-image">
-        <img src="/img/solution.webp" alt="Diário de Oração Maná impresso aberto mostrando as páginas internas">
+        <img src="/img/solution.webp" loading="lazy" decoding="async" alt="Diário de Oração Maná impresso aberto mostrando as páginas internas">
       </div>
     </div>
   </div>
@@ -1606,7 +1608,7 @@ document.addEventListener('click',function(e){
   <div class="container">
     <div class="preview-grid">
       <div class="preview-image">
-        <img src="/img/preview.webp" alt="Diário de Oração Maná versão editável no notebook e tablet">
+        <img src="/img/preview.webp" loading="lazy" decoding="async" alt="Diário de Oração Maná versão editável no notebook e tablet">
       </div>
       <div>
         <span class="section-tag">Aplicativo Digital (exclusivo)</span>
