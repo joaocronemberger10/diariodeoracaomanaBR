@@ -1450,7 +1450,8 @@ document.addEventListener('click',function(e){
   }
   .reveal.visible { opacity: 1; transform: translateY(0); }
 </style>
-  <link rel="preload" as="image" href="/img/hero.webp" fetchpriority="high">
+  <link rel="preload" as="image" href="/img/hero-640.avif" type="image/avif" fetchpriority="high" media="(max-width: 767px)">
+  <link rel="preload" as="image" href="/img/hero.avif" type="image/avif" fetchpriority="high" media="(min-width: 768px)">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 </head>
@@ -1495,7 +1496,11 @@ document.addEventListener('click',function(e){
       </div>
     </div>
     <div class="hero-image-wrap">
-      <img src="/img/hero.webp" width="900" height="900" fetchpriority="high" decoding="async" alt="Diário de Oração Maná aberto sobre uma Bíblia com café e eucalipto">
+      <picture>
+        <source type="image/avif" srcset="/img/hero-640.avif 640w, /img/hero.avif 900w" sizes="(max-width: 767px) 100vw, 600px">
+        <source type="image/webp" srcset="/img/hero-640.webp 640w, /img/hero.webp 900w" sizes="(max-width: 767px) 100vw, 600px">
+        <img src="/img/hero.webp" width="900" height="900" fetchpriority="high" decoding="async" alt="Diário de Oração Maná aberto sobre uma Bíblia com café e eucalipto">
+      </picture>
       <div class="hero-badge">
         <span>A PARTIR DE</span>
         <span class="big">R$ 19,90</span>
