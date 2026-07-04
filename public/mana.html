@@ -130,6 +130,23 @@ document.addEventListener('click',function(e){
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Lato:wght@400;700;900&display=swap" onload="this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Lato:wght@400;700;900&display=swap"></noscript>
 <style>
+  /* Fallback font metric overrides — reduce CLS when web fonts swap in */
+  @font-face {
+    font-family: 'Lato Fallback';
+    src: local('Arial');
+    size-adjust: 97.38%;
+    ascent-override: 101%;
+    descent-override: 21.8%;
+    line-gap-override: 0%;
+  }
+  @font-face {
+    font-family: 'Cormorant Fallback';
+    src: local('Georgia');
+    size-adjust: 92%;
+    ascent-override: 105%;
+    descent-override: 28%;
+    line-gap-override: 0%;
+  }
   :root {
     --gold: #C9A84C;
     --gold-light: #E8D5A3;
