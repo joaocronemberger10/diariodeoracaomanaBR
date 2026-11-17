@@ -68,6 +68,12 @@ async function normalizeCatastrophicSsrResponse(response: Response): Promise<Res
 
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
+    // The sales page is the static /mana.html. Redirect the root on the server so
+    // visitors never see the React shell first; keep the query string (UTM, fbclid).
+    const url = new URL(request.url);
+    if (url.pathname === "/" && (request.method === "GET" || request.method === "HEAD")) {
+      return Response.redirect(new URL(`/mana.html${url.search}`, url).toString(), 302);
+    }
     try {
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
