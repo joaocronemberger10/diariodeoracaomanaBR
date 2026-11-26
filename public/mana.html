@@ -2297,8 +2297,6 @@ document.addEventListener('click',function(e){
   .mana-msg{max-width:85%;padding:10px 14px;border-radius:18px;white-space:pre-wrap;line-height:1.5;font-size:14px}
   .mana-msg.u{align-self:flex-end;background:linear-gradient(135deg,#f4b9a8,#f5c9b8);color:#fff;border-bottom-right-radius:6px;box-shadow:0 2px 8px -2px rgba(232,165,152,.4)}
   .mana-msg.a{align-self:flex-start;background:#fff;color:#3a2a25;border:1px solid #f3e7e1;border-bottom-left-radius:6px;box-shadow:0 1px 3px rgba(120,70,60,.04)}
-  #mana-chat-wpp{display:block;text-align:center;padding:10px;background:#fdf1ea;border-top:1px solid #f5e3da;font-size:12px;color:#8a6f66;text-decoration:none;font-weight:500}
-  #mana-chat-wpp:hover{background:#fbe4dc;color:#4a3530}
   #mana-chat-form{display:flex;gap:8px;padding:12px;border-top:1px solid #f3e7e1;background:#fff;align-items:center;position:sticky;bottom:0;padding-bottom:calc(12px + env(safe-area-inset-bottom))}
   #mana-chat-input{flex:1;padding:10px 16px;border:1px solid #f3e7e1;background:#fdf8f4;border-radius:9999px;outline:none;font-size:16px;color:#3a2a25}
   @media (min-width:641px){#mana-chat-input{font-size:14px}}
@@ -2320,7 +2318,6 @@ document.addEventListener('click',function(e){
     <button id="mana-chat-close" aria-label="Fechar">×</button>
   </div>
   <div id="mana-chat-msgs"></div>
-  <a id="mana-chat-wpp" href="https://wa.me/5511992268136?text=Olá!%20Tenho%20uma%20dúvida%20sobre%20o%20Diário%20de%20Oração%20Maná%20🙏" target="_blank" rel="noopener">Prefere falar por WhatsApp? Toque aqui</a>
   <form id="mana-chat-form">
     <input id="mana-chat-input" placeholder="Digite sua mensagem..." autocomplete="off" autocapitalize="sentences" enterkeyhint="send"/>
     <button id="mana-chat-send" type="submit" aria-label="Enviar">➤</button>
@@ -2442,7 +2439,7 @@ document.addEventListener('click',function(e){
       var res=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:history,assistantName:attendant.name})});
       if(!res.ok||!res.body){
         var err=await res.text().catch(function(){return''});
-        history.push({role:'assistant',content:err||'Tive um problema para responder agora. Tente novamente ou fale pelo WhatsApp.'});
+        history.push({role:'assistant',content:err||'Tive um problema para responder agora. Tente novamente em instantes.'});
         loading=false;send.disabled=false;render();return;
       }
       var reader=res.body.getReader(),dec=new TextDecoder(),buf='',assistant='';
@@ -2462,7 +2459,7 @@ document.addEventListener('click',function(e){
         }
       }
     }catch(_){
-      history.push({role:'assistant',content:'Tive um problema de conexão. Tente novamente ou fale pelo WhatsApp.'});
+      history.push({role:'assistant',content:'Tive um problema de conexão. Verifique sua internet e tente novamente.'});
       render();
     }finally{loading=false;send.disabled=false;render();}
   };
