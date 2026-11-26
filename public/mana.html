@@ -26,6 +26,144 @@ body{transition:opacity .35s ease}
 html,body{background:#0f0a05}
 </style>
 <script>
+window.consentAskEverywhere = false;
+window.dataLayer = window.dataLayer || [];
+function gtag() {
+  dataLayer.push(arguments);
+}
+var outsideConsentRegions = window.consentAskEverywhere === true ? "denied" : "granted";
+gtag("consent", "default", {
+  analytics_storage: outsideConsentRegions,
+  ad_storage: outsideConsentRegions,
+  ad_user_data: outsideConsentRegions,
+  ad_personalization: outsideConsentRegions,
+});
+gtag("consent", "default", {
+  analytics_storage: "denied",
+  ad_storage: "denied",
+  ad_user_data: "denied",
+  ad_personalization: "denied",
+  wait_for_update: 500,
+  region:
+    "AT,BE,BG,HR,CY,CZ,DK,EE,FI,FR,DE,GR,HU,IE,IT,LV,LT,LU,MT,NL,PL,PT,RO,SK,SI,ES,SE,IS,LI,NO,GB,CH,RE,GP,MQ,GF,YT,MF,AX,CA-QC".split(
+      ",",
+    ),
+});
+(function () {
+  var signals = {
+    analytics: ["analytics_storage"],
+    advertising: ["ad_storage", "ad_user_data", "ad_personalization"],
+  };
+  for (var purpose in signals) {
+    var choice = null;
+    try {
+      var saved = JSON.parse(localStorage.getItem("cookie_consent_" + purpose) || "null");
+      if (
+        saved &&
+        (saved.choice === "denied" || (saved.choice === "granted" && Date.now() - saved.at < 365 * 86400000))
+      ) {
+        choice = saved.choice;
+      }
+    } catch (e) {}
+    if (navigator.globalPrivacyControl === true) choice = "denied";
+    if (!choice) continue;
+    var update = {};
+    signals[purpose].forEach(function (signal) {
+      update[signal] = choice;
+    });
+    gtag("consent", "update", update);
+  }
+})();
+</script>
+<script>
+/* Consent module (port of the shared consent.ts): one stored answer per purpose, banner only in consent regions. */
+(function(){
+  var REFUSAL_DAYS = 183, DAY_MS = 86400000, CHANGE_EVENT = 'consent-change', LEGACY_KEY = 'cookie_consent';
+  var MAX_AGE = { denied: REFUSAL_DAYS, granted: 365 };
+  var PURPOSES = { analytics: ['analytics_storage'], advertising: ['ad_storage','ad_user_data','ad_personalization'] };
+  var CONSENT_COUNTRIES = 'AT,BE,BG,HR,CY,CZ,DK,EE,FI,FR,DE,GR,HU,IE,IT,LV,LT,LU,MT,NL,PL,PT,RO,SK,SI,ES,SE,IS,LI,NO,GB,CH,RE,GP,MQ,GF,YT,MF,AX,CA'.split(',');
+  var region, unsaved = {};
+  function isPurpose(p){ return Object.prototype.hasOwnProperty.call(PURPOSES, p); }
+  function keyOf(p){ return 'cookie_consent_' + p; }
+  function gt(){ if (window.gtag) window.gtag.apply(null, arguments); }
+  function askEverywhere(){ return window.consentAskEverywhere === true; }
+  function lookup(){
+    var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    var t = setTimeout(function(){ if (ctrl) ctrl.abort(); }, 2000);
+    return fetch('/cdn-cgi/trace', ctrl ? { signal: ctrl.signal } : {}).then(function(res){
+      if (!res.ok) return true;
+      return res.text().then(function(trace){
+        var h = (trace.match(/^h=(.+)$/m) || [])[1];
+        h = h ? h.trim().toLowerCase().replace(/:\d+$/, '') : '';
+        if (h !== location.hostname) return true;
+        var c = (trace.match(/^loc=([A-Z0-9]{2})$/m) || [])[1];
+        if (!c || c === 'XX' || c === 'T1') return true;
+        return CONSENT_COUNTRIES.indexOf(c) !== -1;
+      });
+    }).catch(function(){ return true; }).then(function(v){ clearTimeout(t); return v; });
+  }
+  function isRequired(){ return region || (region = askEverywhere() ? Promise.resolve(true) : lookup()); }
+  function storedAnswer(p){
+    if (unsaved[p]) return { choice: unsaved[p], stale: false };
+    try {
+      var s = JSON.parse(localStorage.getItem(keyOf(p)) || 'null');
+      var c = s && s.choice;
+      if ((c !== 'granted' && c !== 'denied') || typeof s.at !== 'number') return null;
+      return { choice: c, stale: Date.now() - s.at >= MAX_AGE[c] * DAY_MS };
+    } catch (e) { return null; }
+  }
+  function storedChoice(p){ var a = storedAnswer(p); return a && !(a.stale && a.choice === 'granted') ? a.choice : null; }
+  function gpc(){ return navigator.globalPrivacyControl === true; }
+  function readChoice(p){ return gpc() ? 'denied' : storedChoice(p); }
+  function canTrack(p){
+    var c = readChoice(p);
+    if (c !== null) return Promise.resolve(c === 'granted');
+    return isRequired().then(function(req){ var l = readChoice(p); return l !== null ? l === 'granted' : !req; });
+  }
+  function applySignals(p, c){
+    if (!isPurpose(p)) return;
+    if (gpc()) c = 'denied';
+    if (p === 'advertising' && c === 'denied') gt('set', 'user_data', null);
+    var u = {}; PURPOSES[p].forEach(function(s){ u[s] = c; }); gt('consent', 'update', u);
+  }
+  function restore(ps){
+    ps.forEach(function(p){
+      var c = readChoice(p);
+      if (c) { applySignals(p, c); return; }
+      isRequired().then(function(req){ if (readChoice(p) === null) applySignals(p, req ? 'denied' : 'granted'); });
+    });
+  }
+  function saveChoices(choices){
+    Object.keys(choices).forEach(function(p){
+      if (!isPurpose(p)) return;
+      var c = choices[p];
+      try {
+        localStorage.setItem(keyOf(p), JSON.stringify({ choice: c, at: Date.now() }));
+        if (c === 'denied' && localStorage.getItem(LEGACY_KEY) !== null) localStorage.setItem(LEGACY_KEY, 'denied');
+        delete unsaved[p];
+      } catch (e) { unsaved[p] = c; }
+      applySignals(p, readChoice(p) || c);
+    });
+    window.dispatchEvent(new Event(CHANGE_EVENT));
+  }
+  function needsAnswer(ps){
+    return isRequired().then(function(req){
+      return req && !gpc() && ps.some(function(p){ var a = storedAnswer(p); return a ? a.stale : true; });
+    });
+  }
+  function onConsentChange(listener){
+    window.addEventListener(CHANGE_EVENT, listener);
+    window.addEventListener('storage', function(ev){
+      var changed = Object.keys(PURPOSES).filter(function(p){ return ev.key === null || keyOf(p) === ev.key; });
+      if (!changed.length) return;
+      changed.forEach(function(p){ delete unsaved[p]; });
+      restore(changed); listener();
+    });
+  }
+  window.manaConsent = { readChoice: readChoice, canTrack: canTrack, saveChoices: saveChoices, needsAnswer: needsAnswer, onConsentChange: onConsentChange, gpc: gpc };
+})();
+</script>
+<script>
 /* Show the page only once fonts and the hero image are ready (max 1.2s), so it opens fully loaded. */
 (function(){
   var d=document.documentElement; d.classList.add('pl');
@@ -42,58 +180,91 @@ html,body{background:#0f0a05}
   });
 })();
 </script>
-<!-- Meta Pixel Code (deferred until idle/interaction for performance) -->
+<!-- Tracking loaders: each tool loads only after consent allows its purpose (deferred until idle/interaction for performance) -->
 <script>
 (function(){
-  // Queue fbq calls until the real library loads
+  var C = window.manaConsent;
+  var GOOGLE_ADS_ID = 'AW-18597395370';
+  // Queue calls until the libraries load
   window.fbq = window.fbq || function(){(window.fbq.q=window.fbq.q||[]).push(arguments)};
   window.fbq.loaded = false; window.fbq.version = '2.0'; window.fbq.queue = [];
-  fbq('init', '821073614000521');
-  fbq('track', 'PageView');
-  var loaded = false;
-  function loadPixel(){
-    if(loaded) return; loaded = true;
-    var s = document.createElement('script');
-    s.async = true; s.src = 'https://connect.facebook.net/en_US/fbevents.js';
-    document.head.appendChild(s);
-  }
-  // Load on first user interaction or after 3s idle
-  ['scroll','mousemove','touchstart','keydown','click'].forEach(function(ev){
-    window.addEventListener(ev, loadPixel, {once:true, passive:true});
-  });
-  if('requestIdleCallback' in window){
-    requestIdleCallback(function(){ setTimeout(loadPixel, 2500); });
-  } else {
-    setTimeout(loadPixel, 3500);
-  }
-})();
-</script>
-<noscript><img height="1" width="1" style="display:none"
-src="https://www.facebook.com/tr?id=821073614000521&ev=PageView&noscript=1"
-alt=""/></noscript>
-<!-- End Meta Pixel Code -->
-<!-- Microsoft Clarity (deferred) -->
-<script type="text/javascript">
-(function(){
   window.clarity = window.clarity || function(){(window.clarity.q=window.clarity.q||[]).push(arguments)};
-  var loaded = false;
-  function loadClarity(){
-    if(loaded) return; loaded = true;
-    var s = document.createElement('script');
-    s.async = 1; s.src = 'https://www.clarity.ms/tag/x85cnrud59';
-    document.head.appendChild(s);
+  var started = { meta:false, clarity:false, google:false };
+  function addScript(src){ var s=document.createElement('script'); s.async=true; s.src=src; document.head.appendChild(s); return s; }
+  function startMeta(){
+    if (started.meta) return; started.meta = true;
+    var pending = (window.fbq.q || []).slice(); window.fbq.q = [];
+    fbq('init', '821073614000521'); fbq('track', 'PageView');
+    pending.forEach(function(args){ fbq.apply(null, args); });
+    addScript('https://connect.facebook.net/en_US/fbevents.js');
   }
+  function startClarity(){
+    if (started.clarity) return; started.clarity = true;
+    addScript('https://www.clarity.ms/tag/x85cnrud59');
+  }
+  function startGoogle(){
+    if (started.google) return; started.google = true;
+    gtag('set', 'developer_id.dZjgwMW', true);
+    gtag('js', new Date());
+    gtag('config', GOOGLE_ADS_ID);
+    var s = addScript('https://www.googletagmanager.com/gtag/js?id=' + GOOGLE_ADS_ID); s.dataset.googleAds = '';
+  }
+  // Ad click IDs: kept for this visit and passed on to the Kiwify checkout so the sale is linked to the ad.
+  var CLICK_KEYS = ['gclid','gbraid','wbraid'];
+  function rememberClickIds(){
+    try {
+      var q = new URLSearchParams(location.search), saved = {};
+      CLICK_KEYS.forEach(function(k){ var v = q.get(k); if (v) saved[k] = v; });
+      if (Object.keys(saved).length) sessionStorage.setItem('mana_click_ids', JSON.stringify(saved));
+    } catch(e){}
+  }
+  function forgetClickIds(){ try { sessionStorage.removeItem('mana_click_ids'); } catch(e){} }
+  function decorateCheckoutLinks(){
+    var ids; try { ids = JSON.parse(sessionStorage.getItem('mana_click_ids') || 'null'); } catch(e){ ids = null; }
+    if (!ids) return;
+    document.querySelectorAll('a[href*="pay.kiwify.com.br"]').forEach(function(a){
+      try {
+        var u = new URL(a.href);
+        CLICK_KEYS.forEach(function(k){ if (ids[k]) u.searchParams.set(k, ids[k]); });
+        a.href = u.toString();
+      } catch(e){}
+    });
+  }
+  function stripCheckoutLinks(){
+    document.querySelectorAll('a[href*="pay.kiwify.com.br"]').forEach(function(a){
+      try { var u = new URL(a.href); CLICK_KEYS.forEach(function(k){ u.searchParams.delete(k); }); a.href = u.toString(); } catch(e){}
+    });
+  }
+  function evaluate(){
+    C.canTrack('advertising').then(function(ok){
+      if (ok) {
+        if (started.meta) fbq('consent', 'grant');
+        startMeta(); startGoogle(); rememberClickIds();
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', decorateCheckoutLinks); else decorateCheckoutLinks();
+      } else {
+        if (started.meta) fbq('consent', 'revoke');
+        forgetClickIds();
+        if (document.readyState !== 'loading') stripCheckoutLinks();
+      }
+    });
+    C.canTrack('analytics').then(function(ok){
+      if (ok) { startClarity(); if (started.clarity) clarity('consent'); }
+      else if (started.clarity) clarity('consent', false);
+    });
+  }
+  var kicked = false;
+  function kick(){ if (kicked) return; kicked = true; evaluate(); }
   ['scroll','mousemove','touchstart','keydown','click'].forEach(function(ev){
-    window.addEventListener(ev, loadClarity, {once:true, passive:true});
+    window.addEventListener(ev, kick, {once:true, passive:true});
   });
-  if('requestIdleCallback' in window){
-    requestIdleCallback(function(){ setTimeout(loadClarity, 3000); });
-  } else {
-    setTimeout(loadClarity, 4000);
-  }
+  if ('requestIdleCallback' in window) requestIdleCallback(function(){ setTimeout(kick, 2500); });
+  else setTimeout(kick, 3500);
+  // Click IDs must be read before the visitor navigates away, even on a fast click.
+  C.canTrack('advertising').then(function(ok){ if (ok) { rememberClickIds(); if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', decorateCheckoutLinks); else decorateCheckoutLinks(); } });
+  C.onConsentChange(function(){ kicked = true; evaluate(); });
 })();
 </script>
-<!-- End Microsoft Clarity -->
+
 <!-- Meta Pixel: Lead & Checkout tracking on CTAs -->
 <script>
 document.addEventListener('click',function(e){
@@ -2238,6 +2409,7 @@ document.addEventListener('click',function(e){
       <a href="/termos.html">Termos de Uso</a>
       <a href="/reembolso.html">Reembolso e Garantia</a>
       <a href="/cookies.html">Política de Cookies</a>
+      <a href="#" onclick="window.openCookieSettings&&window.openCookieSettings();return false;">Configurar cookies</a>
     </div>
     <div class="footer-divider"></div>
     <div class="footer-copy">© 2026 Diário de Oração Maná · Todos os direitos reservados</div>
@@ -2463,6 +2635,71 @@ document.addEventListener('click',function(e){
       render();
     }finally{loading=false;send.disabled=false;render();}
   };
+})();
+</script>
+<!-- ===== COOKIE CONSENT (shown only where consent is required) ===== -->
+<style>
+  .ck-banner{position:fixed;left:16px;right:16px;bottom:16px;z-index:2147483000;max-width:520px;margin:0 auto;padding:20px;border-radius:18px;background:rgba(20,14,8,.94);border:1px solid var(--glass-border);box-shadow:0 18px 50px rgba(0,0,0,.45);color:var(--ink);font-family:'Lato',Arial,sans-serif;font-size:14px;line-height:1.5;backdrop-filter:blur(var(--glass-blur));-webkit-backdrop-filter:blur(var(--glass-blur))}
+  .ck-banner[hidden]{display:none}
+  .ck-banner h2{font-family:'Cormorant Garamond',Georgia,serif;font-size:22px;margin:0 0 6px;color:var(--ink)}
+  .ck-banner p{margin:0 0 14px;color:var(--ink-soft)}
+  .ck-banner a{color:var(--gold-light);text-decoration:underline}
+  .ck-row{display:flex;gap:10px;flex-wrap:wrap}
+  .ck-btn{flex:1 1 140px;min-height:44px;padding:10px 14px;border-radius:12px;border:1px solid var(--glass-border);background:var(--glass-strong);color:var(--ink);font:700 14px 'Lato',Arial,sans-serif;cursor:pointer}
+  .ck-btn:focus-visible{outline:2px solid var(--gold-light);outline-offset:2px}
+  .ck-link{background:none;border:0;color:var(--gold-light);text-decoration:underline;font:inherit;cursor:pointer;padding:8px 0 0}
+  .ck-opt{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--glass-border)}
+  .ck-opt small{display:block;color:var(--ink-faint)}
+  .ck-opt input{width:22px;height:22px;accent-color:var(--cta-b)}
+  .ck-note{color:var(--ink-faint);font-size:13px;margin:6px 0 10px}
+  .footer-cookie-btn{background:none;border:0;color:inherit;font:inherit;text-decoration:inherit;cursor:pointer;padding:0;opacity:inherit}
+</style>
+<div class="ck-banner" id="ck-banner" role="dialog" aria-labelledby="ck-title" aria-modal="false" hidden tabindex="-1">
+  <div id="ck-main">
+    <h2 id="ck-title">Sua privacidade</h2>
+    <p>Contamos visitas sem identificar você. Se você aceitar, também medimos cliques e outras ações e usamos cookies de publicidade para saber quais anúncios trouxeram você até aqui. <a href="/cookies.html">Saiba mais</a> · <a href="/privacidade.html">Política de Privacidade</a></p>
+    <div class="ck-row">
+      <button type="button" class="ck-btn" data-ck="accept">Aceitar todos</button>
+      <button type="button" class="ck-btn" data-ck="reject">Rejeitar todos</button>
+    </div>
+    <button type="button" class="ck-link" data-ck="settings">Configurar cookies</button>
+  </div>
+  <div id="ck-settings" hidden>
+    <h2>Configurar cookies</h2>
+    <p class="ck-note" id="ck-gpc" hidden>O sinal de privacidade do seu navegador está ativo, então a medição e a publicidade ficam desligadas.</p>
+    <div class="ck-opt"><span>Necessários<small>Sempre ativos — fazem o site funcionar</small></span><span>Sempre ativo</span></div>
+    <label class="ck-opt"><span>Medição de visitas e cliques<small>Fornecido pela Lovable e pela Microsoft Clarity</small></span><input type="checkbox" id="ck-analytics"></label>
+    <label class="ck-opt"><span>Publicidade<small>Fornecido pelo Google e pela Meta</small></span><input type="checkbox" id="ck-advertising"></label>
+    <div class="ck-row" style="margin-top:12px">
+      <button type="button" class="ck-btn" data-ck="save">Salvar escolhas</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var C = window.manaConsent, P = ['analytics','advertising'];
+  var box = document.getElementById('ck-banner'), main = document.getElementById('ck-main'), settings = document.getElementById('ck-settings');
+  var a = document.getElementById('ck-analytics'), ad = document.getElementById('ck-advertising'), gpcNote = document.getElementById('ck-gpc');
+  function open(showSettings){
+    main.hidden = !!showSettings; settings.hidden = !showSettings;
+    var g = C.gpc();
+    gpcNote.hidden = !g;
+    a.checked = !g && C.readChoice('analytics') === 'granted';
+    ad.checked = !g && C.readChoice('advertising') === 'granted';
+    a.disabled = ad.disabled = g;
+    box.hidden = false; box.focus();
+  }
+  function close(){ box.hidden = true; }
+  box.addEventListener('click', function(e){
+    var b = e.target.closest('[data-ck]'); if (!b) return;
+    var k = b.getAttribute('data-ck');
+    if (k === 'accept') { C.saveChoices({ analytics:'granted', advertising:'granted' }); close(); }
+    else if (k === 'reject') { C.saveChoices({ analytics:'denied', advertising:'denied' }); close(); }
+    else if (k === 'settings') { open(true); }
+    else if (k === 'save') { C.saveChoices({ analytics: a.checked ? 'granted' : 'denied', advertising: ad.checked ? 'granted' : 'denied' }); close(); }
+  });
+  window.openCookieSettings = function(){ open(true); };
+  C.needsAnswer(P).then(function(n){ if (n) open(false); });
 })();
 </script>
 </body>

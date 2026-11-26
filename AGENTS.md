@@ -1,0 +1,1 @@
+- `public/mana.html` (the live sales page) carries its own vanilla consent module (`window.manaConsent`) that gates Google Ads, Meta Pixel and Clarity; keep any new tracker behind `canTrack` there, because the React consent code never runs on that static page.
