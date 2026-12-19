@@ -1,7 +1,5 @@
 # Maná - BR
 
-pode publicar uma página de vendas para mim?
-
 This project was built with [Lovable](https://lovable.dev).
 
 **Live app**: https://diariodeoracaomana.lovable.app
