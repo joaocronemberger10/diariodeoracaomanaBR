@@ -21,6 +21,10 @@ Landing page rápida e focada em celular, com atendente virtual por IA e checkou
   </tr>
 </table>
 
+## Em movimento
+
+![Rolagem da página de vendas do Diário Maná](docs/screenshots/demo.gif)
+
 ## Sobre
 
 O Diário Maná organiza a oração e o estudo bíblico em cerca de 15 minutos por dia, em PDF ou aplicativo. Este repositório contém a página de vendas e o atendimento por chat.
