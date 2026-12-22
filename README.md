@@ -23,7 +23,7 @@ Landing page rápida e focada em celular, com atendente virtual por IA e checkou
 
 ## Em movimento
 
-![Rolagem da página de vendas do Diário Maná](docs/screenshots/demo.gif)
+<p align="center"><img src="docs/screenshots/demo.gif" alt="Rolagem da página de vendas do Diário Maná" width="100%" /></p>
 
 ## Sobre
 
